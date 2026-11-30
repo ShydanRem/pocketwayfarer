@@ -24,19 +24,36 @@ static int pick_room(wf_rng *r, int row) {
     return ROOM_EVENT;
 }
 
-void rpg_dungeon_floor(rpg_run *run) {
-    wf_rng r;
-    wf_rng_seed(&r, run->seed ^ (run->floor * 0x9E3779B9u));
-    memset(run->rooms, 0, sizeof run->rooms);
+bool rpg_crypt_fork(const rpg_run *run) {
+    /* Older procedural entrances never contained fountains or elite rooms. */
+    return run->zone == 0 && run->floor == 1 &&
+           run->rooms[0][0] == ROOM_FOUNTAIN && run->rooms[0][2] == ROOM_ELITE;
+}
+
+static void generate_floor(rpg_run *run, bool crypt_fork) {
     memset(run->links, 0, sizeof run->links);
     memset(run->cleared, 0, sizeof run->cleared);
-    for (int row = 0; row < RPG_ROWS; row++) {
-        int n = wf_rng_range(&r, 2, 3);
-        int skip = n == 3 ? -1 : wf_rng_range(&r, 0, 2);
-        for (int c = 0; c < RPG_COLS; c++)
-            if (c != skip) run->rooms[row][c] = (uint8_t)pick_room(&r, row);
+    if (crypt_fork) {
+        static const uint8_t rooms[RPG_ROWS + 1][RPG_COLS] = {
+            {ROOM_FOUNTAIN, ROOM_NONE, ROOM_ELITE},
+            {ROOM_EVENT, ROOM_NONE, ROOM_EVENT},
+            {ROOM_NONE, ROOM_MERCHANT, ROOM_FIGHT},
+            {ROOM_FOUNTAIN, ROOM_NONE, ROOM_CHEST},
+            {ROOM_NONE, ROOM_STAIRS, ROOM_NONE},
+        };
+        memcpy(run->rooms, rooms, sizeof rooms);
+    } else {
+        wf_rng r;
+        wf_rng_seed(&r, run->seed ^ (run->floor * 0x9E3779B9u));
+        memset(run->rooms, 0, sizeof run->rooms);
+        for (int row = 0; row < RPG_ROWS; row++) {
+            int n = wf_rng_range(&r, 2, 3);
+            int skip = n == 3 ? -1 : wf_rng_range(&r, 0, 2);
+            for (int c = 0; c < RPG_COLS; c++)
+                if (c != skip) run->rooms[row][c] = (uint8_t)pick_room(&r, row);
+        }
+        run->rooms[RPG_ROWS][1] = run->floor % 5 == 0 ? ROOM_BOSS : ROOM_STAIRS;
     }
-    run->rooms[RPG_ROWS][1] = run->floor % 5 == 0 ? ROOM_BOSS : ROOM_STAIRS;
     for (int row = 0; row < RPG_ROWS; row++) {
         for (int c = 0; c < RPG_COLS; c++) {
             if (!run->rooms[row][c]) continue;
@@ -62,6 +79,8 @@ void rpg_dungeon_floor(rpg_run *run) {
     run->col = 1;
 }
 
+void rpg_dungeon_floor(rpg_run *run) { generate_floor(run, false); }
+
 bool rpg_room_reachable(const rpg_run *run, int row, int col) {
     if (!run->active || row < 0 || row > RPG_ROWS || col < 0 || col >= RPG_COLS || !run->rooms[row][col]) return false;
     if (row != run->row + 1) return false;
@@ -85,7 +104,7 @@ int rpg_dungeon_enter(rpg_game *g, int zone, int checkpoint, uint32_t now) {
     g->run.floor = checkpoint && rpg_dungeon_checkpoint(g, zone) ? 6 : 1;
     g->run.seed = wf_rng_next(&r) ^ now;
     g->rng_state = r.s;
-    rpg_dungeon_floor(&g->run);
+    generate_floor(&g->run, zone == 0 && g->run.floor == 1);
     return RPG_OK;
 }
 
@@ -97,6 +116,10 @@ static int floor_level(const rpg_run *run, int extra) {
 static int dungeon_pack(rpg_game *g, wf_rng *r, int kind, rpg_foe *foes) {
     const rpg_run *run = &g->run;
     const rpg_zone_info *z = rpg_zone(run->zone);
+    if (run->row == 0 && run->col == 2 && rpg_crypt_fork(run)) {
+        rpg_foe_make(&foes[0], SP_SKELETON, 1, true);
+        return 1;
+    }
     if (kind == ROOM_BOSS) {
         int sp = run->floor >= RPG_FLOORS ? z->final_boss : z->mid_boss;
         rpg_foe_make(&foes[0], sp, floor_level(run, 2), false);
@@ -209,10 +232,29 @@ uint32_t rpg_dungeon_first_clear_xp(const rpg_game *g) {
     return rpg_xp_next(floor_level(run, 0)) / 2u;
 }
 
+int rpg_crypt_reward(const rpg_game *g, rpg_item *weapon) {
+    const rpg_run *run = &g->run;
+    if (!rpg_crypt_fork(run) || !rpg_dungeon_first_clear_xp(g)) return CRYPT_REWARD_NONE;
+    if (run->cleared[0] & (1u << 2)) {
+        if (rpg_bag_count(g) >= RPG_BAG) return CRYPT_REWARD_GOLD;
+        if (weapon) *weapon = (rpg_item){.type = rpg_family_starter_weapon(rpg_class_family(g->hero.cls)),
+                                        .level = 1, .rarity = RAR_UNCOMMON, .plus = 1};
+        return CRYPT_REWARD_WEAPON;
+    }
+    if (run->cleared[0] & 1u) return g->cons[CO_POTION] < 99 ? CRYPT_REWARD_POTION : CRYPT_REWARD_GOLD;
+    return CRYPT_REWARD_NONE;
+}
+
 static void record_floor_clear(rpg_game *g) {
     const rpg_run *run = &g->run;
     uint32_t xp = rpg_dungeon_first_clear_xp(g);
     if (xp) {
+        rpg_item weapon;
+        switch (rpg_crypt_reward(g, &weapon)) {
+        case CRYPT_REWARD_POTION: g->cons[CO_POTION]++; break;
+        case CRYPT_REWARD_WEAPON: rpg_bag_add(g, &weapon); break;
+        case CRYPT_REWARD_GOLD: rpg_gold_add(g, CRYPT_REWARD_FALLBACK_GOLD); break;
+        }
         g->best_floor[run->zone] = run->floor;
         rpg_gain_xp(g, xp, xp * 7u / 10u, NULL);
     }

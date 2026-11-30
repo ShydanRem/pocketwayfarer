@@ -1,5 +1,10 @@
 # Note di versione
 
+## 0.10.0-preview.11 — 30 novembre 2026
+
+- Il primo piano della Cripta dei Lumi apre con due passaggi. Il Riparo recupera PV e PM. Il Guardiano è uno Scheletro d’élite.
+- Alla prima conquista, il Riparo dà una pozione e il Guardiano dà un’arma della famiglia attiva. Il premio si ritira alle scale, anche tornando al borgo. Il riepilogo dell’arma apre direttamente lo Zaino.
+
 ## 0.10.0-preview.10 — 30 novembre 2026
 
 - Se la partizione del profilo risulta inaccessibile o il salvataggio è illeggibile, il Pocket apre una schermata di recupero. Il firmware conserva la partizione di gioco per consentire il backup.

@@ -289,14 +289,9 @@ static void primary_adventure(void) {
         assert(R.screen == R_ZONE);
         assert(find(lv_screen_active(), TR("Prossima tappa: la Cripta", "Next stop: the Crypt")));
         press(TX(rpg_zone(0)->dungeon_name));
-        assert(find(lv_screen_active(), TR("Tocca una stanza dorata", "Tap a gold room")));
+        assert(find(lv_screen_active(), TR("Il bivio dei Lumi", "The Crypt fork")));
         shot(language ? "guida-cripta-en" : "guida-cripta-it");
-        int room = 0;
-        while (!rpg_room_reachable(&R.g.run, 0, room)) room++;
-        /* A deterministic non-combat room isolates the retreat check. */
-        R.g.run.rooms[0][room] = ROOM_EVENT;
-        r_go(R_DUNGEON);
-        click(131 + room * 102, 340);
+        press(TR("Riparo", "Shelter"));
         assert(!rpg_guide_needs(&R.g, RPG_GUIDE_ALL));
         press(TR("Avanti", "Onward"));
         R.g.hero.stamina = 1;
@@ -483,6 +478,85 @@ static void dagger_comparison(void) {
     puts("dagger comparison: both swaps, matching actual ATK, bilingual scaling hint and saved loadout");
 }
 
+static void crypt_routes(void) {
+    for (int lang = 0; lang < 2; lang++) for (int col = 0; col <= 2; col += 2) {
+        rpg_new_hero profile = {.name = "Vesper", .cls = FAM_ROGUE, .lang = (uint8_t)lang};
+        rpg_game_new(&R.g, &profile, r_now(), 917);
+        wf_lang = R.g.lang;
+        R.loaded = true;
+        R.zone = 0;
+        rpg_stats stats;
+        rpg_stats_get(&R.g, &stats);
+        if (!col) R.g.hero.hp = stats.max_hp / 2;
+        r_go(R_ZONE);
+        press(TX(rpg_zone(0)->dungeon_name));
+        assert(R.screen == R_DUNGEON && rpg_crypt_fork(&R.g.run));
+        int32_t hp = R.g.hero.hp;
+        if (col) {
+            press(TR("Guardiano", "Guardian"));
+            assert(R.screen == R_BATTLE && R.g.classic.active == 1);
+            wf_app_start(saved, saved_len);
+            assert(R.screen == R_DUNGEON && R.g.run.row == -1 && !R.g.run.cleared[0]);
+            press(TR("Guardiano", "Guardian"));
+            run(1250);
+            assert(find(lv_screen_active(), TX(rpg_species(SP_SKELETON)->name)));
+            for (int elapsed = 0; elapsed < 26000 && rpg_battle_phase() != 7; elapsed += 5) {
+                if (rpg_battle_phase() == 1) press(TR("Attacco", "Attack"));
+                if (rpg_battle_ring_quality_now() == WF_Q_PERFECT || rpg_battle_parry_quality_now() == WF_Q_PERFECT)
+                    assert(wf_app_key(WF_KEY_BOOT_DOWN));
+                run(5);
+            }
+            assert(R.g.classic.outcome == B_WON);
+            if (lang) {
+                wf_app_start(saved, saved_len);
+                run(100);
+            } else press(TR("Continua", "Continue"));
+        } else {
+            press(TR("Riparo", "Shelter"));
+            assert(R.g.hero.hp == hp + stats.max_hp * 40 / 100);
+            press(TR("Avanti", "Onward"));
+        }
+        assert(R.screen == R_DUNGEON && R.g.run.row == 0 && R.g.run.col == col);
+        click(131 + col * 102, 282);
+        assert(R.g.run.row == 1 && R.g.run.col == col);
+        press(TR("Avanti", "Onward"));
+        click(CX, 224); assert(R.screen == R_SHOP); press(TR("Indietro", "Back"));
+        click(131, 166); press(TR("Avanti", "Onward"));
+        press(TR("Scale", "Stairs"));
+        wf_app_start(saved, saved_len);
+        assert(R.screen == R_DUNGEON && R.g.run.row == RPG_ROWS && R.g.best_floor[0] == 0);
+        int potions = R.g.cons[CO_POTION];
+        int items = rpg_bag_count(&R.g);
+        rpg_item weapon;
+        assert(rpg_crypt_reward(&R.g, &weapon) == (col ? CRYPT_REWARD_WEAPON : CRYPT_REWARD_POTION));
+        press(TR("Città", "Town"));
+        assert(R.screen == R_TOWN && R.g.best_floor[0] == 1 && !R.g.run.active);
+        if (col) {
+            assert(rpg_bag_count(&R.g) == items + 1);
+            shot(lang ? "cripta-rientro-en" : "cripta-rientro-it");
+            press(TR("Zaino", "Bag"));
+            char name[48];
+            press(rpg_item_name(&weapon, name, sizeof name));
+            press(TR("Equipaggia", "Equip"));
+            assert(R.g.hero.equip[SLOT_WEAPON].plus == 1);
+        } else {
+            assert(R.g.cons[CO_POTION] == potions + 1);
+            assert(rpg_bag_count(&R.g) == items);
+        }
+        wf_app_flush_save();
+        wf_app_start(saved, saved_len);
+        assert(R.screen == R_TOWN && R.g.best_floor[0] == 1);
+        if (col) assert(R.g.hero.equip[SLOT_WEAPON].plus == 1 && rpg_bag_count(&R.g) == items + 1);
+        else assert(R.g.cons[CO_POTION] == potions + 1);
+        press(TR("Mappa", "Map"));
+        press(TX(rpg_zone(0)->field_name));
+        press(TX(rpg_zone(0)->dungeon_name));
+        assert(R.screen == R_DUNGEON && R.g.run.row == -1 && R.g.best_floor[0] == 1);
+        assert(find(lv_screen_active(), TR("Uno Scheletro d’élite\nPE e bottino dell’incontro", "One elite Skeleton\nBattle XP and loot")));
+    }
+    puts("Crypt fork: native IT/EN shelter heal and guardian battle, entrance and stairs reload, rewards and equip from town");
+}
+
 static void save_recovery(void) {
     uint8_t damaged[sizeof saved];
     assert(saved_len == rpg_save_size());
@@ -528,7 +602,7 @@ int main(int argc, char **argv) {
     lv_indev_set_read_cb(input, read_touch); lv_timer_set_period(lv_indev_get_read_timer(input), 10);
     new_adventure();
     cadence_and_judgment(); scene_lifetimes(); modal_and_gems(); primary_adventure(); pacing_ui(); parry_result_ui();
-    dagger_comparison(); save_recovery();
+    crypt_routes(); dagger_comparison(); save_recovery();
     printf("device UI regressions: %d native captures; no physical latency claim\n", shots);
     return 0;
 }

@@ -534,6 +534,7 @@ static void crypt_flow(void) {
             rpg_game sim = R.g;
             sim.rng_state = seed;
             assert(rpg_dungeon_enter(&sim, 0, 0, seconds) == RPG_OK);
+            rpg_dungeon_floor(&sim.run); /* Find a pre-fork entrance for the legacy save test. */
             for (int col = 0; col < RPG_COLS; col++)
                 if (sim.run.rooms[0][col] == ROOM_CHEST) chest = col;
             if (chest >= 0) R.g.rng_state = seed;
@@ -541,6 +542,9 @@ static void crypt_flow(void) {
         assert(chest >= 0);
         press(TR("Cripta dei Lumi", "Lantern Crypt"));
         assert(R.screen == R_DUNGEON && R.g.run.floor == 1 && R.g.run.row == -1);
+        rpg_dungeon_floor(&R.g.run);
+        r_save_now();
+        wf_app_start(saved, saved_len);
         assert(R.g.run.rooms[0][chest] == ROOM_CHEST);
         assert(!find(lv_screen_active(), TR("Dal piano 6", "From floor 6")));
         crypt_shot("ingresso");

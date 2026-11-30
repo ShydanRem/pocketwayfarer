@@ -1,6 +1,6 @@
 # Registro di avanzamento
 
-Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.10`. [Roadmap operativa](../ROADMAP.md)
+Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.11`. [Roadmap operativa](../ROADMAP.md)
 
 ## Consegna R1 — atlante delle classi, 0.4.1-preview.1
 
@@ -162,3 +162,7 @@ L’Agilità può contribuire all’attacco dei pugnali. Il confronto nello Zain
 ## R8.1 — protezione del salvataggio
 
 Avvio distinto per profilo assente, valido o illeggibile. Il Pocket mostra l’avviso e lascia disponibile la partizione per il backup in caso di errore. Le prove su PC coprono v5, errori di lettura, avvio, sonno e risveglio. [Cattura e prove](save-recovery-evidence/README.md)
+
+## R8.2 — bivio della Cripta
+
+Il primo piano offre recupero al Riparo o combattimento contro il Guardiano. Il premio della prima conquista arriva alle scale e dal borgo si può aprire lo Zaino, equipaggiare l’arma e ripartire. Le prove LVGL coprono entrambi i passaggi in italiano e inglese. [Catture e bilanciamento](crypt-fork-evidence/README.md)
