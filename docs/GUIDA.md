@@ -53,9 +53,15 @@ Dal borgo scegli **Servizi → Spedizione extra** per giocare le cinque stanze d
 
 ![Il percorso nella Cripta dei Lumi, il Mimic e il Re delle Ossa](img/hero_rig/cripta-classico.png)
 
-La mappa procede dal basso verso l’alto. Scegli una stanza con il bordo dorato, collegata alla tua posizione. **Qui** indica la stanza in cui sei. **Visitata** marca una sosta precedente e **?** indica una stanza ancora da scoprire. I nodi dorati mostrano il tipo di stanza prima che tu entri. Una stanza ordinaria costa 2 punti Stamina.
+Al primo piano scegli **Riparo** per recuperare il 40% di PV e PM massimi, oppure **Guardiano** per affrontare uno Scheletro d’élite. L’ingresso in ciascun passaggio costa 2 Stamina. Le due vie si ricongiungono verso le scale.
 
-![La guida indica le stanze raggiungibili nella prima Cripta](img/hero_rig/guida-cripta.png)
+![Il bivio della Cripta mostra il recupero e il premio prima della scelta](img/hero_rig/guida-cripta.png)
+
+Alla prima conquista ritiri alle scale il bonus del passaggio scelto. Il Riparo dà una pozione. Il Guardiano dà un’arma equipaggiabile della tua famiglia, con potenziamento +1. Con lo zaino pieno o le pozioni al massimo, il bonus vale 15 oro. Se torni al borgo con l’arma, **Zaino** apre subito l’equipaggiamento raccolto.
+
+![Il riepilogo al borgo mostra l’arma e apre lo Zaino](img/hero_rig/cripta-rientro.png)
+
+La mappa procede dal basso verso l’alto. Scegli una stanza con il bordo dorato, collegata alla tua posizione. **Qui** indica la stanza in cui sei. **Visitata** marca una sosta precedente e **?** indica una stanza ancora da scoprire. I nodi dorati mostrano il tipo di stanza prima che tu entri. Una stanza ordinaria costa 2 punti Stamina.
 
 Quando raggiungi le scale o sconfiggi il boss su un piano mai completato, guadagni un bonus di **PE eroe e PE classe**. Alle scale puoi scendere o tornare al borgo con lo stesso bonus. Il gioco usa il tuo record per assegnarlo una sola volta per piano, anche sui profili esistenti.
 

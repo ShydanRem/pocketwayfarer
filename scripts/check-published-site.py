@@ -95,6 +95,7 @@ def check(base, commit):
         'esito-parata-bene': 'hero_rig/esito-parata-bene',
         'confronto-pugnale': 'hero_rig/confronto-pugnale',
         'salvataggio-protetto': 'hero_rig/salvataggio-protetto',
+        'cripta-rientro': 'hero_rig/cripta-rientro',
     }
     for name, source in screenshots.items():
         data,mime=get('assets/screens/'+name+'.png')

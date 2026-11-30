@@ -10,6 +10,8 @@ static const uint8_t start_weapon[FAM_COUNT] = {IT_SWORD, IT_STAFF, IT_BOW, IT_D
 static const uint8_t start_offhand[FAM_COUNT] = {IT_SHIELD, IT_TOME, IT_QUIVER, IT_CHARM, IT_SHIELD, IT_CHARM, IT_SHIELD, IT_TOME};
 static const uint8_t start_body[FAM_COUNT] = {IT_PLATE, IT_ROBE, IT_LEATHER, IT_LEATHER, IT_PLATE, IT_LEATHER, IT_LEATHER, IT_ROBE};
 
+int rpg_family_starter_weapon(int family) { return start_weapon[family]; }
+
 uint32_t rpg_day_of(uint32_t now) { return now / 86400u; }
 
 static void clamp_need(int32_t *v) { if (*v < 0) *v = 0; if (*v > RPG_NEED_MAX) *v = RPG_NEED_MAX; }

@@ -170,10 +170,34 @@ static void first_clear_caption(char *text, size_t cap) {
         snprintf(text, cap, TR("Prima conquista · +%lu PE classe", "First clear · +%lu job XP"), (unsigned long)(xp * 7u / 10u));
 }
 
+static int crypt_reward_caption(char *text, size_t cap) {
+    rpg_item weapon;
+    int reward = rpg_crypt_reward(&R.g, &weapon);
+    text[0] = '\0';
+    if (reward == CRYPT_REWARD_WEAPON) {
+        char name[48];
+        snprintf(text, cap, "+ %s", rpg_item_name(&weapon, name, sizeof name));
+    } else if (reward == CRYPT_REWARD_POTION) {
+        snprintf(text, cap, "+1 %s", TX(rpg_consumable(CO_POTION)->name));
+    } else if (reward == CRYPT_REWARD_GOLD) {
+        snprintf(text, cap, TR("+%d oro", "+%d gold"), CRYPT_REWARD_FALLBACK_GOLD);
+    }
+    return reward;
+}
+
 static void descend_choice(int leave) {
+    char reward_text[64];
+    int reward = crypt_reward_caption(reward_text, sizeof reward_text);
     if (leave) {
         rpg_dungeon_leave(&R.g, false);
-        leave_to_town(TR("Di ritorno", "Back home"), TR("Torni in città con tutto il bottino.", "You return to town with all your loot."), ri(RI_STAIRS));
+        char body[148];
+        snprintf(body, sizeof body, "%s%s%s", TR("Torni al borgo con il bottino.", "You return to town with your loot."),
+                 reward_text[0] ? "\n" : "", reward_text);
+        leave_to_town(TR("Di ritorno", "Back home"), body, ri(RI_STAIRS));
+        if (reward == CRYPT_REWARD_WEAPON) {
+            R.bag_tab = 0;
+            r_character_button_style(kit_dialog_button(dlg, TR("Zaino", "Bag"), COL_PANEL_HI, on_go, R_BAG), false);
+        }
         return;
     }
     char bonus[64];
@@ -199,6 +223,7 @@ static void descend_choice(int leave) {
     }
     r_save_now();
     r_go(R_DUNGEON);
+    if (reward_text[0]) kit_toast(reward_text, ri(RI_TROPHY));
 }
 
 static void on_descend(lv_event_t *e) {
@@ -208,13 +233,18 @@ static void on_descend(lv_event_t *e) {
 }
 
 static void stairs_dialog(void) {
-    char body[160], bonus[64];
+    char body[192], bonus[64], reward[64];
     first_clear_caption(bonus, sizeof bonus);
     if (bonus[0]) snprintf(body, sizeof body, TR("%s\nScendi al piano %d o torna al borgo.",
                                                 "%s\nDescend to floor %d or return to town."),
                            bonus, R.g.run.floor + 1);
     else snprintf(body, sizeof body, TR("Scendi al piano %d o torni in città tenendo il bottino?", "Go down to floor %d or head back to town with your loot?"),
                   R.g.run.floor + 1);
+    crypt_reward_caption(reward, sizeof reward);
+    if (reward[0]) {
+        size_t used = strlen(body);
+        snprintf(body + used, sizeof body - used, "\n%s", reward);
+    }
     dlg = dungeon_dialog(TR("Scale", "Stairs"), body, ri(RI_STAIRS));
     kit_dialog_button(dlg, TR("Scendi", "Descend"), COL_BTN_OK, on_descend, 0);
     kit_dialog_button(dlg, TR("Città", "Town"), COL_PANEL_HI, on_descend, 1);
@@ -400,6 +430,31 @@ static void illustrated_room(lv_obj_t *s, const rpg_run *run, int row, int col) 
     }
 }
 
+static void crypt_entry(lv_obj_t *s) {
+    bool first = R.g.best_floor[0] == 0;
+    char shelter[96], guardian[96];
+    const char *heal = TR("Recuperi il 40% di PV e PM", "Restore 40% HP and SP");
+    const char *foe = TR("Uno Scheletro d’élite", "One elite Skeleton");
+    char gold[40];
+    snprintf(gold, sizeof gold, TR("%d oro alle scale", "%d gold at the stairs"), CRYPT_REWARD_FALLBACK_GOLD);
+    const char *safe_bonus = R.g.cons[CO_POTION] >= 99 ? gold : TR("Una pozione alle scale", "A potion at the stairs");
+    const char *risk_bonus = rpg_bag_count(&R.g) >= RPG_BAG ? gold : TR("Arma di classe alle scale", "Class weapon at the stairs");
+    snprintf(shelter, sizeof shelter, "%s%s%s", heal, first ? "\n" : "", first ? safe_bonus : "");
+    snprintf(guardian, sizeof guardian, "%s\n%s", foe, first ? risk_bonus : TR("PE e bottino dell’incontro", "Battle XP and loot"));
+    r_character_panel(s, CX, 157, 318, 105);
+    r_character_button(s, TR("Riparo", "Shelter"), CX, 128, 224, 42, true, on_room, 0);
+    kit_label(s, &ln_font_body, RC_IVORY, shelter, CX, 177);
+    r_character_panel(s, CX, 275, 318, 108);
+    r_character_button(s, TR("Guardiano", "Guardian"), CX, 244, 224, 42, false, on_room, 2);
+    kit_label(s, &ln_font_body, RC_IVORY, guardian, CX, 294);
+    kit_label(s, &wf_font_small, RC_MUTED, TR("2 Stamina per entrare", "Entry costs 2 stamina"), CX, 352);
+    hero_look look;
+    hero_look_from_game(&look, &R.g);
+    hero_obj(s, &look, HX_IDLE, 1, CX, 398);
+    r_character_button(s, TR("Esci", "Exit"), 136, 397, 100, 42, false, on_exit_ask, 0);
+    r_character_button(s, TR("Scorte", "Supplies"), 330, 397, 100, 42, false, on_supplies, 0);
+}
+
 void scr_dungeon(void) {
     rpg_run *run = &R.g.run;
     if (!run->active) { r_go(R_TOWN); return; }
@@ -419,11 +474,14 @@ void scr_dungeon(void) {
         kit_label(s, &ln_font_title, RC_GOLD, TX(z->dungeon_name), CX, 44);
         if (R.g.hero.stamina < 2 && run->row < RPG_ROWS - 1)
             snprintf(buf, sizeof buf, "%s", TR("Stamina finita · Esci", "Out of stamina · Exit"));
+        else if (run->row < 0 && rpg_crypt_fork(run))
+            snprintf(buf, sizeof buf, "%s", TR("Il bivio dei Lumi", "The Crypt fork"));
         else if (run->zone == 0 && run->row < 0 && rpg_guide_needs(&R.g, RPG_GUIDE_ROOM))
             snprintf(buf, sizeof buf, "%s", TR("Tocca una stanza dorata", "Tap a gold room"));
         else snprintf(buf, sizeof buf, TR("Piano %d/%d · Stamina %d", "Floor %d/%d · Stamina %d"),
                       run->floor, RPG_FLOORS, R.g.hero.stamina);
         kit_label(s, &wf_font_small, RC_IVORY, buf, CX, 68);
+        if (run->row < 0 && rpg_crypt_fork(run)) { crypt_entry(s); return; }
     } else {
         snprintf(buf, sizeof buf, "%s · %s %d/%d", TX(z->dungeon_name), TR("Piano", "Floor"), run->floor, RPG_FLOORS);
         kit_label(s, &wf_font_small, COL_GOLD, buf, CX, 36);

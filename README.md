@@ -8,7 +8,7 @@ Un RPG fantasy HD-2D per **Waveshare ESP32-S3-Touch-AMOLED-1.75**, con schermo r
 
 **[Roadmap operativa](docs/ROADMAP.md)** · [Stato del lotto attivo](docs/roadmap/STATUS.md) · [Direzione artistica delle 40 classi](docs/CLASS-ART-BIBLE.md)
 
-> **0.10.0-preview.10** — Protezione del profilo e schermata di recupero per i salvataggi illeggibili. [Note di versione](CHANGELOG.md)
+> **0.10.0-preview.11** — Il bivio della Cripta dei Lumi offre recupero o una sfida con un’arma di classe in premio. [Note di versione](CHANGELOG.md)
 
 ## Sul Pocket, in pochi passaggi
 

@@ -115,6 +115,60 @@ static void first_clear_rewards(void) {
     puts("first clears: XP awarded once across restarts and checkpoint return; unfinished floors reject descent");
 }
 
+static void crypt_fork(void) {
+    for (int entrance = 0; entrance <= 2; entrance += 2) {
+        rpg_game g;
+        fresh(&g);
+        assert(rpg_dungeon_enter(&g, 0, 0, T0) == RPG_OK && rpg_crypt_fork(&g.run));
+        rpg_game legacy = g;
+        rpg_dungeon_floor(&legacy.run);
+        legacy = reload(&legacy);
+        assert(!rpg_crypt_fork(&legacy.run) && legacy.run.active);
+
+        rpg_foe foes[RPG_MAX_FOES];
+        int count;
+        rpg_room_result room;
+        assert(rpg_room_enter(&g, 0, entrance, foes, &count) == (entrance ? ROOM_ELITE : ROOM_FOUNTAIN));
+        assert(count == (entrance ? 1 : 0));
+        if (entrance) {
+            assert(foes[0].species == SP_SKELETON && foes[0].elite);
+            g.run.cleared[0] = 1u << entrance; /* Win settlement is tested through the native UI. */
+        } else rpg_room_resolve(&g, &room, foes, &count);
+        assert(!rpg_room_reachable(&g.run, 1, 2 - entrance));
+        assert(rpg_crypt_reward(&g, NULL) == CRYPT_REWARD_NONE);
+
+        const int columns[] = {0, entrance, 1, 0, 1};
+        for (int row = 1; row <= RPG_ROWS; row++) {
+            assert(rpg_room_enter(&g, row, columns[row], foes, &count) > 0 && !count);
+            rpg_room_resolve(&g, &room, foes, &count);
+        }
+        g = reload(&g);
+        rpg_item reward;
+        int potions = g.cons[CO_POTION];
+        assert(rpg_crypt_reward(&g, &reward) == (entrance ? CRYPT_REWARD_WEAPON : CRYPT_REWARD_POTION));
+        if (entrance) {
+            assert(reward.type == IT_BOW && reward.plus == 1 && reward.level == 1 && rpg_can_equip(&g, &reward));
+            rpg_game full = g;
+            for (int i = 0; i < RPG_BAG; i++) full.bag[i] = reward;
+            assert(rpg_crypt_reward(&full, NULL) == CRYPT_REWARD_GOLD);
+            rpg_dungeon_leave(&full, false);
+            assert(full.gold == g.gold + CRYPT_REWARD_FALLBACK_GOLD && rpg_bag_count(&full) == RPG_BAG);
+            rpg_dungeon_leave(&g, false);
+            assert(rpg_bag_count(&g) == 1 && !memcmp(&g.bag[0], &reward, sizeof reward));
+        } else {
+            assert(rpg_dungeon_descend(&g) == 0 && g.run.floor == 2);
+            assert(g.cons[CO_POTION] == potions + 1);
+        }
+        g = reload(&g);
+        assert(g.best_floor[0] == 1 && rpg_crypt_reward(&g, NULL) == CRYPT_REWARD_NONE);
+        rpg_dungeon_leave(&g, false);
+        assert(rpg_dungeon_enter(&g, 0, 0, T0) == RPG_OK && rpg_crypt_fork(&g.run));
+        g.run.row = RPG_ROWS; g.run.col = 1; g.run.cleared[0] = 1u << entrance;
+        assert(rpg_crypt_reward(&g, NULL) == CRYPT_REWARD_NONE);
+    }
+    puts("Crypt fork: distinct lanes, legacy entrance, reward saved once on descent or return, full-bag conversion");
+}
+
 int main(void) {
     rpg_game g, a, b;
     fresh(&g); g.hero.hunger = 0; g.hero.morale = 100; a = b = g;
@@ -208,6 +262,7 @@ int main(void) {
     puts("v3 migration: exact profile/run retained; coaching and effects roundtrip: passed");
     family_progress();
     first_clear_rewards();
+    crypt_fork();
 
     fresh(&g);
     rpg_guide_reset(&g);
