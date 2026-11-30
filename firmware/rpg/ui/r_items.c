@@ -432,10 +432,12 @@ void scr_forge(void) {
             snprintf(buf, sizeof buf, TR("Da +%d a +%d  ·  %d%% riuscita", "+%d to +%d  ·  %d%% success"),
                      it->plus, it->plus + 1, rpg_forge_chance(it->plus));
             kit_label(s, &ln_font_body, RC_GOLD, buf, CX, 216);
-            snprintf(buf, sizeof buf, TR("Costo: %lu oro  ·  %d minerale", "Cost: %lu gold  ·  %d ore"), (unsigned long)gold, ore);
+            snprintf(buf, sizeof buf, TR("Costo: %lu oro  ·  %d %s", "Cost: %lu gold  ·  %d %s"),
+                     (unsigned long)gold, ore, TR(ore == 1 ? "minerale" : "minerali", "ore"));
             kit_label(s, &ln_font_body, RC_IVORY, buf, CX, 238);
-            snprintf(buf, sizeof buf, TR("Hai %lu oro  ·  %u minerale", "You have %lu gold  ·  %u ore"),
-                     (unsigned long)R.g.gold, R.g.cons[CO_ORE]);
+            unsigned stock = R.g.cons[CO_ORE];
+            snprintf(buf, sizeof buf, TR("Hai %lu oro  ·  %u %s", "You have %lu gold  ·  %u %s"),
+                     (unsigned long)R.g.gold, stock, TR(stock == 1 ? "minerale" : "minerali", "ore"));
             kit_label(s, &ln_font_body, RC_MUTED, buf, CX, 260);
             r_character_button(s, TR("Potenzia", "Upgrade"), CX, 308, 154, 44,
                                R.g.gold >= gold && R.g.cons[CO_ORE] >= ore, on_forge, 0);
