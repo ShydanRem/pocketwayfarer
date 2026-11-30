@@ -1,5 +1,10 @@
 # Note di versione
 
+## 0.10.0-preview.10 — 30 novembre 2026
+
+- Se la partizione del profilo risulta inaccessibile o il salvataggio è illeggibile, il Pocket apre una schermata di recupero. Il firmware conserva la partizione di gioco per consentire il backup.
+- La creazione dell’eroe si apre quando manca il profilo. Un salvataggio v5 leggibile riprende l’eroe e le attività in corso.
+
 ## 0.10.0-preview.9 — 25 novembre 2026
 
 - Il pugnale del Ladro usa la Forza e la più alta tra Forza e Agilità per l’attacco. Vale anche per Assassino, Duellante, Lama Notturna e Maestro di Lame.

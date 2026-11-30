@@ -19,8 +19,9 @@ void wf_platform_link_send(void *ctx, const uint8_t *peer, const uint8_t *data, 
 enum { WF_KEY_BOOT_SHORT = 0, WF_KEY_BOOT_LONG, WF_KEY_PWR_SHORT, WF_KEY_BOOT_DOWN };
 const char *wf_app_save_key(void);            /* NVS key */
 size_t wf_app_save_max(void);
-/* `save` NULL (or invalid) starts a new game. */
+/* NULL and length zero mean an absent profile. Invalid bytes enter recovery. */
 void wf_app_start(const uint8_t *save, size_t len);
+void wf_app_start_storage_error(void);    /* storage unavailable or unreadable */
 void wf_app_tick(void);
 bool wf_app_key(int key);
 void wf_app_link_rx(const uint8_t from[6], const uint8_t *data, size_t len);

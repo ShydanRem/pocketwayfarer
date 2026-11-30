@@ -55,6 +55,7 @@ void go(int screen) {
     ui.screen = screen;
     switch (screen) {
     case WF_SCR_ONBOARD: scr_onboard(); break;
+    case WF_SCR_SAVE_ERROR: kit_save_error_screen(); break;
     case WF_SCR_HOME: scr_home(); break;
     case WF_SCR_MENU: scr_menu(); break;
     case WF_SCR_FEED: scr_feed(); break;
@@ -234,6 +235,7 @@ void wf_ui_tick(void) {
 
 bool wf_ui_key(int key) {
     if (key == WF_KEY_PWR_SHORT) return false;   /* platform handles screen off */
+    if (ui.screen == WF_SCR_SAVE_ERROR) return false;
     if ((ui.screen == WF_SCR_BATTLE || ui.screen == WF_SCR_DUEL) && battle_key(key)) return true;
     if (key == WF_KEY_BOOT_SHORT) {
         if (ui.screen == WF_SCR_HOME) go(WF_SCR_MENU);
@@ -257,10 +259,15 @@ void wf_ui_link_rx(const uint8_t from[6], const uint8_t *data, size_t len) {
 /* ---- App interface (common/platform.h) -------------------------------------- */
 const char *wf_app_save_key(void) { return "pet"; }
 size_t wf_app_save_max(void) { return WF_SAVE_BYTES; }
+void wf_app_start_storage_error(void) {
+    memset(&ui, 0, sizeof ui);
+    go(WF_SCR_SAVE_ERROR);
+}
 void wf_app_start(const uint8_t *save, size_t len) {
     static wf_game loaded;
-    bool ok = save && wf_save_decode(save, len, &loaded, NULL);
-    wf_ui_start(ok ? &loaded : NULL);
+    if (!save && !len) wf_ui_start(NULL);
+    else if (save && wf_save_decode(save, len, &loaded, NULL)) wf_ui_start(&loaded);
+    else wf_app_start_storage_error();
 }
 void wf_app_tick(void) { wf_ui_tick(); }
 bool wf_app_key(int key) { return wf_ui_key(key); }
@@ -270,4 +277,4 @@ bool wf_app_busy(void) {
     int s = ui.screen;
     return s == WF_SCR_BATTLE || s == WF_SCR_DUEL || s == WF_SCR_PLAY || s == WF_SCR_TRAIN || s == WF_SCR_LINK;
 }
-void wf_app_wake(void) { go(WF_SCR_HOME); }
+void wf_app_wake(void) { if (ui.loaded) go(WF_SCR_HOME); }

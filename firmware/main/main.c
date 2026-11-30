@@ -45,18 +45,19 @@ static void runtime_cadence(bool awake) {
 }
 
 /* ---- Storage ------------------------------------------------------------------ */
-static uint8_t *load_save(size_t *len) {
+static esp_err_t load_save(uint8_t **data, size_t *len) {
     nvs_handle_t h;
-    if (nvs_open_from_partition(NVS_PART, "wayfarer", NVS_READONLY, &h) != ESP_OK) return NULL;
+    esp_err_t result = nvs_open_from_partition(NVS_PART, "wayfarer", NVS_READONLY, &h);
+    if (result != ESP_OK) return result;
     size_t cap = wf_app_save_max();
     uint8_t *buf = heap_caps_malloc(cap, MALLOC_CAP_8BIT);
-    *len = cap;
-    if (buf && nvs_get_blob(h, wf_app_save_key(), buf, len) != ESP_OK) {
-        heap_caps_free(buf);
-        buf = NULL;
-    }
+    result = buf ? nvs_get_blob(h, wf_app_save_key(), buf, &cap) : ESP_ERR_NO_MEM;
     nvs_close(h);
-    return buf;
+    if (result == ESP_OK) {
+        *data = buf;
+        *len = cap;
+    } else if (buf) heap_caps_free(buf);
+    return result;
 }
 
 bool wf_platform_save(const void *data, size_t len) {
@@ -173,13 +174,7 @@ static void keys(wf_key_state k[2], bool *pwr_click, bool *boot_click, bool *boo
 }
 
 void app_main(void) {
-    esp_err_t err = nvs_flash_init_partition(NVS_PART);
-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_LOGW(TAG, "NVS layout changed, erasing save partition");
-        nvs_flash_erase_partition(NVS_PART);
-        err = nvs_flash_init_partition(NVS_PART);
-    }
-    ESP_ERROR_CHECK(err);
+    esp_err_t storage = nvs_flash_init_partition(NVS_PART);
     /* Wi-Fi keeps calibration data in the default NVS partition. */
     if (nvs_flash_init() != ESP_OK) { nvs_flash_erase(); nvs_flash_init(); }
     rx_queue = xQueueCreate(24, sizeof(rx_frame));
@@ -187,8 +182,16 @@ void app_main(void) {
     board_init();
     ESP_LOGI(TAG, "RTC %s, time %lu", board_rtc_ok() ? "ok" : "missing", (unsigned long)board_rtc_now());
     size_t save_len = 0;
-    uint8_t *save = load_save(&save_len);
-    wf_app_start(save, save_len);
+    uint8_t *save = NULL;
+    if (storage == ESP_OK) {
+        esp_err_t result = load_save(&save, &save_len);
+        if (result != ESP_ERR_NVS_NOT_FOUND) storage = result;
+    }
+    if (storage == ESP_OK) wf_app_start(save, save_len);
+    else {
+        ESP_LOGE(TAG, "profile storage unavailable: %s", esp_err_to_name(storage));
+        wf_app_start_storage_error();
+    }
     if (save) heap_caps_free(save);
 
     wf_key_state k[2] = {0};

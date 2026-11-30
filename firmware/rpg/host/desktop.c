@@ -16,8 +16,6 @@ static uint16_t fb[WF_RES * WF_RES], visible[WF_RES * WF_RES], drawbuf[WF_RES * 
 static int px, py;
 static bool pressed, screen_on = true, dirty = true;
 static const char *save_path = "build/desktop-save.bin";
-static uint8_t saved[4096];
-static size_t saved_len;
 static uint32_t random_state;
 
 uint32_t wf_platform_now_s(void) { return (uint32_t)(time(NULL) - 946684800); }
@@ -31,7 +29,7 @@ void wf_platform_brightness(int percent) { (void)percent; }
 void wf_platform_radio(bool on) { (void)on; }
 void wf_platform_link_send(void *c, const uint8_t *p, const uint8_t *d, size_t n) { (void)c; (void)p; (void)d; (void)n; }
 bool wf_platform_save(const void *data, size_t n) {
-    if (n > sizeof saved) { fprintf(stderr, "Save exceeds desktop buffer\n"); return false; }
+    if (n > wf_app_save_max()) { fprintf(stderr, "Save exceeds desktop limit\n"); return false; }
     char temporary[1024];
     if (snprintf(temporary, sizeof temporary, "%s.tmp", save_path) >= (int)sizeof temporary) return false;
     FILE *f = fopen(temporary, "wb");
@@ -39,7 +37,6 @@ bool wf_platform_save(const void *data, size_t n) {
     bool ok = fwrite(data, 1, n, f) == n && fflush(f) == 0 && fsync(fileno(f)) == 0;
     if (fclose(f) != 0) ok = false;
     if (!ok || rename(temporary, save_path) != 0) { fprintf(stderr, "Cannot commit save: %s\n", strerror(errno)); return false; }
-    memcpy(saved, data, n); saved_len = n;
     return true;
 }
 static uint32_t ticks(void) { return SDL_GetTicks(); }
@@ -55,8 +52,17 @@ static void read_pointer(lv_indev_t *i, lv_indev_data_t *d) {
 }
 static void load(void) {
     FILE *f = fopen(save_path, "rb");
-    if (f) { saved_len = fread(saved, 1, sizeof saved, f); fclose(f); }
-    wf_app_start(saved_len ? saved : NULL, saved_len);
+    if (!f) {
+        if (errno == ENOENT) wf_app_start(NULL, 0);
+        else wf_app_start_storage_error();
+        return;
+    }
+    uint8_t saved[4096];
+    size_t len = fread(saved, 1, sizeof saved, f);
+    bool ok = !ferror(f) && feof(f);
+    if (fclose(f) != 0) ok = false;
+    if (ok) wf_app_start(saved, len);
+    else wf_app_start_storage_error();
 }
 int main(int argc, char **argv) {
     bool smoke = false;
@@ -101,7 +107,7 @@ int main(int argc, char **argv) {
                 if (key == SDLK_p) {
                     if (screen_on) wf_app_flush_save(); else wf_app_wake();
                     screen_on = !screen_on; dirty = true;
-                } else if (key == SDLK_F5) { wf_app_flush_save(); wf_app_start(saved_len ? saved : NULL, saved_len); }
+                } else if (key == SDLK_F5) { wf_app_flush_save(); load(); }
                 else if (screen_on && (key == SDLK_SPACE || key == SDLK_RETURN)) wf_app_key(WF_KEY_BOOT_SHORT);
                 else if (screen_on && key == SDLK_ESCAPE) wf_app_key(WF_KEY_BOOT_LONG);
             }

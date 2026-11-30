@@ -71,4 +71,12 @@ La versione corrente scrive **v5** e legge v1–v4. Il blob RPG v5 occupa **2.87
 | Guida del primo viaggio | Le lezioni apprese usano spazio già riservato nel v5. I profili delle versioni precedenti possono attivare la guida dalle opzioni. |
 | Ritorno a una versione precedente | Ripristina anche un backup del profilo compatibile con quel firmware. |
 
-Se una NVS è illeggibile o appartiene a un altro layout, l’inizializzazione può ricrearla; la conservazione del profilo non è una promessa valida per qualunque cambio di firmware. I controlli CRC proteggono l’integrità del blob, non sostituiscono un backup.
+## Se compare «Salvataggio illeggibile»
+
+![Schermata bilingue di recupero del salvataggio](img/hero_rig/salvataggio-protetto.png)
+
+Da `0.10.0-preview.10`, l’avvio mostra questo avviso se trova un profilo danneggiato, di formato sconosciuto o inaccessibile. Il firmware evita la formattazione automatica della partizione di gioco e sospende la creazione dell’eroe.
+
+1. Riavvia il Pocket normalmente. Se l’errore era temporaneo, il profilo riprende al borgo o nel dungeon.
+2. Se l’avviso torna, salva una copia della partizione `wf_nvs` con la procedura di backup sopra. Se stavi cambiando firmware o layout, conserva l’intera flash da 16 MB.
+3. Per riprendere, usa un backup leggibile con una build compatibile. Se l’avviso è comparso dopo un aggiornamento, annota le due versioni e conserva il file di backup sul tuo computer.

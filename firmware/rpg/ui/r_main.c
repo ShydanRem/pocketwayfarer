@@ -100,6 +100,7 @@ void r_go(int screen) {
     R.screen = screen;
     switch (screen) {
     case R_TITLE: scr_title(); break;
+    case R_SAVE_ERROR: kit_save_error_screen(); break;
     case R_CREATE: scr_create(); break;
     case R_LANTERN_HOME: scr_lantern_home(); break;
     case R_MAP: scr_map(); break;
@@ -469,6 +470,11 @@ void town_tick(void) {
 const char *wf_app_save_key(void) { return "rpg"; }
 size_t wf_app_save_max(void) { return rpg_save_size(); }
 
+void wf_app_start_storage_error(void) {
+    memset(&R, 0, sizeof R);
+    r_go(R_SAVE_ERROR);
+}
+
 void wf_app_start(const uint8_t *save, size_t len) {
     memset(&R, 0, sizeof R);
     if (save && rpg_save_decode(save, len, &R.g)) {
@@ -490,6 +496,8 @@ void wf_app_start(const uint8_t *save, size_t len) {
             r_go(R.g.run.active ? R_DUNGEON : R_TOWN);
             if (R.screen == R_DUNGEON) r_recover_dungeon_navigation();
         }
+    } else if (save || len) {
+        r_go(R_SAVE_ERROR);
     } else {
         draft = (rpg_new_hero){0};
         r_go(R_TITLE);

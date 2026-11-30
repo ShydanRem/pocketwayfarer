@@ -340,6 +340,23 @@ int main(int argc, char **argv) {
     go(WF_SCR_HOME);
     run(600);
     shot("spedizione");
+    int saved_before = saves;
+    uint8_t damaged[] = {1};
+    wf_app_start(damaged, sizeof damaged);
+    wf_app_key(WF_KEY_BOOT_SHORT);
+    wf_app_key(WF_KEY_BOOT_LONG);
+    wf_app_flush_save();
+    wf_app_wake();
+    if (wf_ui_screen() != WF_SCR_SAVE_ERROR || saves != saved_before) {
+        fprintf(stderr, "Companion save recovery did not protect the profile\n");
+        return 1;
+    }
+    wf_app_start(NULL, 0);
+    wf_app_wake();
+    if (wf_ui_screen() != WF_SCR_ONBOARD) {
+        fprintf(stderr, "Companion wake did not preserve onboarding\n");
+        return 1;
+    }
     printf("preview: %d screenshots, %d saves\n", shot_no, saves);
     return 0;
 }

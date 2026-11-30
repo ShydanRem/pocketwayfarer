@@ -483,6 +483,40 @@ static void dagger_comparison(void) {
     puts("dagger comparison: both swaps, matching actual ATK, bilingual scaling hint and saved loadout");
 }
 
+static void save_recovery(void) {
+    uint8_t damaged[sizeof saved];
+    assert(saved_len == rpg_save_size());
+    memcpy(damaged, saved, saved_len);
+    damaged[saved_len - 1] ^= 1; /* Keep the header intact and break the CRC. */
+    unsigned count = saves;
+    wf_app_start(damaged, saved_len);
+    assert(R.screen == R_SAVE_ERROR && !R.loaded);
+    assert(find(lv_screen_active(), "Salvataggio illeggibile"));
+    assert(find(lv_screen_active(), "Save could not be read"));
+    run(100);
+    shot("salvataggio-protetto");
+    click(CX, 335);
+    assert(!wf_app_key(WF_KEY_BOOT_SHORT) && !wf_app_key(WF_KEY_BOOT_LONG));
+    wf_app_flush_save();
+    wf_app_wake();
+    run(200);
+    assert(R.screen == R_SAVE_ERROR && !R.loaded && saves == (int)count);
+
+    wf_app_start(damaged, 0); /* An empty stored record still exists. */
+    assert(R.screen == R_SAVE_ERROR);
+    memcpy(damaged, saved, saved_len);
+    damaged[4] = RPG_SAVE_VERSION + 1; /* A profile from a newer firmware. */
+    wf_app_start(damaged, saved_len);
+    assert(R.screen == R_SAVE_ERROR);
+    wf_app_start_storage_error(); /* Platform read or mount failed. */
+    assert(R.screen == R_SAVE_ERROR && !R.loaded);
+    wf_app_start(saved, saved_len);
+    assert(R.screen == R_TOWN && R.loaded && R.g.hero.cls == FAM_ROGUE);
+    wf_app_start(NULL, 0);
+    assert(R.screen == R_TITLE && find(lv_screen_active(), TR("Nuova avventura", "New adventure")));
+    puts("save recovery: damaged and empty records, read failure, touch, BOOT and wake cannot overwrite; valid and absent profiles boot normally");
+}
+
 int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     assert(argc == 2); dest = argv[1];
@@ -494,7 +528,7 @@ int main(int argc, char **argv) {
     lv_indev_set_read_cb(input, read_touch); lv_timer_set_period(lv_indev_get_read_timer(input), 10);
     new_adventure();
     cadence_and_judgment(); scene_lifetimes(); modal_and_gems(); primary_adventure(); pacing_ui(); parry_result_ui();
-    dagger_comparison();
+    dagger_comparison(); save_recovery();
     printf("device UI regressions: %d native captures; no physical latency claim\n", shots);
     return 0;
 }

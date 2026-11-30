@@ -2,7 +2,7 @@
 
 Il percorso più semplice è **USB → browser → installa**. Non servono Arduino IDE, ESP-IDF, una microSD o un pacchetto di sprite separato. L’ispirazione per questo percorso è l’[installer di TamaPoke](https://socquique.github.io/TamaPoke/web/); il firmware installato qui è Pocket Wayfarer e usa i propri file e le proprie partizioni.
 
-![La schermata che troverai al primo avvio](img/lantern/01-titolo.png)
+![La schermata che troverai al primo avvio](img/hero_rig/avvio.png)
 
 ## Prima di collegarlo
 
