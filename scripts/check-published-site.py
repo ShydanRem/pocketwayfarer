@@ -98,6 +98,8 @@ def check(base, commit):
         'cripta-rientro': 'hero_rig/cripta-rientro',
         'cripta-piano-due': 'hero_rig/cripta-piano-due',
         'cripta-forgia': 'hero_rig/cripta-forgia',
+        're-gelatino-soglia': 'hero_rig/re-gelatino-soglia',
+        're-gelatino-schianto': 'hero_rig/re-gelatino-schianto',
     }
     for name, source in screenshots.items():
         data,mime=get('assets/screens/'+name+'.png')

@@ -339,6 +339,44 @@ static void test_parry_damage(void) {
     }
 }
 
+static void test_slime_king_intent(void) {
+    rpg_game g;
+    new_hero(&g, FAM_WARRIOR, 3);
+    rpg_foe foe;
+    rpg_foe_make(&foe, SP_BONE_KING, 7, false);
+    CHECK(rpg_foe_intent(&foe) == -1);
+    rpg_foe_make(&foe, SP_SLIME_KING, 7, false);
+    rpg_battle b;
+    rpg_battle_start(&b, &g, &foe, 1, 170, B_FLAG_BOSS | B_FLAG_DUNGEON);
+    b.h.st.dodge = 0;
+    b.h.hp = b.h.st.max_hp = 1000;
+    rpg_action guard = {.kind = ACT_GUARD};
+    for (int turn = 0; turn < 6; turn++) {
+        const int expected = turn % 3 == 2 ? FOE_HEAVY : FOE_HIT;
+        CHECK(rpg_foe_intent(&b.foe[0]) == expected);
+        rpg_battle_hero(&b, &g, &guard, WF_Q_GOOD);
+        CHECK(b.h.guarding && rpg_battle_next_foe(&b) && b.foe_move == expected);
+        if (expected == FOE_HEAVY) {
+            rpg_battle unguarded = b;
+            unguarded.h.guarding = 0;
+            rpg_battle_foe(&unguarded, WF_Q_MISS);
+            rpg_battle defended = b;
+            rpg_battle_foe(&defended, WF_Q_MISS);
+            int damage = b.h.hp - unguarded.h.hp;
+            CHECK(damage > 10 && b.h.hp - defended.h.hp == damage / 2);
+        }
+        rpg_battle_foe(&b, WF_Q_PERFECT);
+        CHECK(!rpg_battle_next_foe(&b) && b.state == B_HERO);
+    }
+    b.foe[0].charge = 2;
+    b.foe[0].status = STS_STUN;
+    b.foe[0].status_turns = 1;
+    rpg_battle_hero(&b, &g, &guard, WF_Q_GOOD);
+    CHECK(!rpg_battle_next_foe(&b) && b.state == B_HERO);
+    CHECK(!b.foe[0].status && rpg_foe_intent(&b.foe[0]) == FOE_HEAVY);
+    puts("Slime King: announced moves match two full cycles; Guard halves the slam, stun preserves the charge");
+}
+
 /* ---- Balance ---------------------------------------------------------------------- */
 static void test_balance(void) {
     static const int levels[] = {3, 8, 15, 25, 38, 55, 68};
@@ -578,6 +616,7 @@ int main(int argc, char **argv) {
     test_dagger_scaling();
     test_battle_basics();
     test_parry_damage();
+    test_slime_king_intent();
     test_arcane_missiles();
     test_hunt_and_save();
     test_dungeon();

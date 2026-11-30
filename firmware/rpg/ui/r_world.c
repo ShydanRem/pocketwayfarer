@@ -284,10 +284,7 @@ void r_after_dungeon_battle(int state) {
     }
 }
 
-static void on_room(lv_event_t *e) {
-    intptr_t v = (intptr_t)lv_event_get_user_data(e);
-    int room_row = (int)(v >> 4);
-    int room_col = (int)(v & 15);
+static void enter_room(int room_row, int room_col) {
     rpg_foe foes[RPG_MAX_FOES];
     int n = 0;
     rpg_classic_begin(&R.g);
@@ -402,6 +399,35 @@ static void on_supplies(lv_event_t *e) {
     kit_dialog_button(dlg, TR("Gran p.", "Hi-pot."), COL_BTN_ALT, on_potion, CO_HIPOTION);
     kit_dialog_button(dlg, TR("Etere", "Ether"), COL_BTN, on_potion, CO_ETHER);
     kit_dialog_button(dlg, "X", COL_PANEL_HI, close_dlg, 0);
+}
+
+static void on_boss_fight(lv_event_t *e) {
+    int col = (int)(intptr_t)lv_event_get_user_data(e);
+    close_dlg(e);
+    enter_room(RPG_ROWS, col);
+}
+
+static void on_boss_supplies(lv_event_t *e) {
+    close_dlg(e);
+    on_supplies(e);
+}
+
+static void on_room(lv_event_t *e) {
+    intptr_t packed = (intptr_t)lv_event_get_user_data(e);
+    int row = (int)(packed >> 4), col = (int)(packed & 15);
+    const rpg_run *run = &R.g.run;
+    if (run->zone == 0 && run->floor == 5 && row == RPG_ROWS &&
+        rpg_room_reachable(run, row, col) && run->rooms[row][col] == ROOM_BOSS) {
+        const char *name = TX(rpg_species(SP_SLIME_KING)->name);
+        const char *tip = TR("2 rimbalzi, poi schianto.\nGuardia dimezza i danni\ne recupera PM.",
+                             "Two bounces, then a slam.\nGuard halves damage and restores SP.");
+        dlg = dungeon_dialog(name, tip, ri(RI_SHIELD));
+        r_character_button_style(kit_dialog_button(dlg, TR("Combatti", "Fight"), COL_BTN_OK, on_boss_fight, col), true);
+        r_character_button_style(kit_dialog_button(dlg, TR("Scorte", "Supplies"), COL_PANEL_HI, on_boss_supplies, 0), false);
+        r_character_button_style(kit_dialog_button(dlg, TR("Indietro", "Back"), COL_PANEL_HI, close_dlg, 0), false);
+        return;
+    }
+    enter_room(row, col);
 }
 
 static void illustrated_room(lv_obj_t *s, const rpg_run *run, int row, int col) {
