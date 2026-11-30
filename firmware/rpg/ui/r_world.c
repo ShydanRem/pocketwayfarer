@@ -96,6 +96,7 @@ void scr_zone(void) {
     lv_obj_t *s = r_scene(scene);
     int shortcut = RPG_DUNGEON_ENTRANCE;
     const char *shortcut_name = NULL;
+    bool final_shortcut = rpg_crypt_final_shortcut(&R.g, R.zone);
     if (rpg_dungeon_checkpoint(&R.g, R.zone)) {
         shortcut = RPG_DUNGEON_CHECKPOINT;
         shortcut_name = TR("Dal piano 6", "From floor 6");
@@ -119,7 +120,10 @@ void scr_zone(void) {
         r_character_button(s, TR("Caccia auto", "Auto hunt"), 342, 222, 126, 52, false, on_hunt, 0);
         r_character_button(s, TX(z->dungeon_name), CX, 302, 240, 50, guide_dungeon, on_enter, RPG_DUNGEON_ENTRANCE);
         if (shortcut_name)
-            r_character_button(s, shortcut_name, CX, 352, 184, 38, false, on_enter, shortcut);
+            r_character_button(s, shortcut_name, final_shortcut ? CX - 80 : CX, 352,
+                               final_shortcut ? 150 : 184, 38, false, on_enter, shortcut);
+        if (final_shortcut)
+            r_character_button(s, TR("Dal piano 10", "From floor 10"), CX + 80, 352, 150, 38, true, on_enter, RPG_DUNGEON_FLOOR_TEN);
         snprintf(details, sizeof details, TR("Record piano %d", "Best floor %d"), R.g.best_floor[R.zone]);
         const char *tip = guide_dungeon ? TR("Prossima tappa: la Cripta", "Next stop: the Crypt") : details;
         kit_label(s, &ln_font_body, guide_dungeon ? RC_GOLD : RC_MUTED, tip, CX, shortcut_name ? 385 : 349);
@@ -140,7 +144,11 @@ void scr_zone(void) {
     lv_image_set_src(ic, gfx_sprite(ri(RI_STAIRS), 2));
     lv_obj_align(ic, LV_ALIGN_LEFT_MID, 4, 0);
     if (shortcut_name)
-        kit_text_button(s, shortcut_name, CX, 354, 170, 40, 0x4a2a6a, on_enter, shortcut);
+        kit_text_button(s, shortcut_name, final_shortcut ? CX - 80 : CX, 354,
+                        final_shortcut ? 150 : 170, 40, 0x4a2a6a, on_enter, shortcut);
+    if (final_shortcut)
+        kit_text_button(s, TR("Dal piano 10", "From floor 10"), CX + 80, 354, 150, 40,
+                        COL_BTN_OK, on_enter, RPG_DUNGEON_FLOOR_TEN);
     snprintf(buf, sizeof buf, TR("Stamina %d · record piano %d", "Stamina %d · best floor %d"), R.g.hero.stamina,
              R.g.best_floor[R.zone]);
     kit_label(s, &wf_font_small, COL_ENERGY, buf, CX, 392);
@@ -160,11 +168,13 @@ static lv_obj_t *dungeon_dialog(const char *title, const char *body, const wf_sp
            ? r_character_dialog(title, body, icon) : kit_dialog(title, body, icon);
 }
 
-static void leave_to_town(const char *title, const char *body, const wf_sprite *icon) {
+static lv_obj_t *leave_to_town(const char *title, const char *body, const wf_sprite *icon) {
     r_save_now();
     r_go(R_TOWN);
     dlg = r_character_dialog(title, body, icon);
-    r_character_button_style(kit_dialog_button(dlg, "Ok", COL_BTN_OK, close_dlg, 0), true);
+    lv_obj_t *ok = kit_dialog_button(dlg, "Ok", COL_BTN_OK, close_dlg, 0);
+    r_character_button_style(ok, true);
+    return ok;
 }
 
 static void first_clear_caption(char *text, size_t cap) {
@@ -172,10 +182,13 @@ static void first_clear_caption(char *text, size_t cap) {
     const rpg_hero *hero = &R.g.hero;
     text[0] = '\0';
     if (!xp) return;
+    bool compact = R.g.run.zone == 0 && R.g.run.floor == RPG_FLOORS;
     if (hero->level < RPG_MAX_LEVEL)
-        snprintf(text, cap, TR("Prima conquista · +%lu PE", "First clear · +%lu XP"), (unsigned long)xp);
+        snprintf(text, cap, compact ? TR("+%lu PE", "+%lu XP") : TR("Prima conquista · +%lu PE", "First clear · +%lu XP"),
+                 (unsigned long)xp);
     else if (hero->job_level < rpg_job_max(hero->cls))
-        snprintf(text, cap, TR("Prima conquista · +%lu PE classe", "First clear · +%lu job XP"), (unsigned long)(xp * 7u / 10u));
+        snprintf(text, cap, compact ? TR("+%lu PE classe", "+%lu job XP") : TR("Prima conquista · +%lu PE classe", "First clear · +%lu job XP"),
+                 (unsigned long)(xp * 7u / 10u));
 }
 
 static int crypt_reward_caption(char *text, size_t cap) {
@@ -195,14 +208,22 @@ static int crypt_reward_caption(char *text, size_t cap) {
     return reward;
 }
 
+static bool pending_crypt_shortcut(void) {
+    const rpg_run *run = &R.g.run;
+    return run->zone == 0 && run->floor == RPG_FLOORS - 1 && !rpg_crypt_final_shortcut(&R.g, run->zone);
+}
+
 static void descend_choice(int leave) {
     char reward_text[64];
     int reward = crypt_reward_caption(reward_text, sizeof reward_text);
     if (leave) {
+        bool unlock_shortcut = pending_crypt_shortcut();
         rpg_dungeon_leave(&R.g, false);
+        const char *extra = unlock_shortcut ? TR("Ai Prati puoi ripartire dal piano 10.", "Floor 10 entry unlocked in the Meadows.")
+                                            : reward_text;
         char body[148];
         snprintf(body, sizeof body, "%s%s%s", TR("Torni al borgo con il bottino.", "You return to town with your loot."),
-                 reward_text[0] ? "\n" : "", reward_text);
+                 extra[0] ? "\n" : "", extra);
         leave_to_town(TR("Di ritorno", "Back home"), body, ri(RI_STAIRS));
         if (reward == CRYPT_REWARD_WEAPON) {
             R.bag_tab = 0;
@@ -216,14 +237,20 @@ static void descend_choice(int leave) {
     }
     char bonus[64];
     first_clear_caption(bonus, sizeof bonus);
+    const int previous_unlocked = R.g.zone_unlocked;
     int r = rpg_dungeon_descend(&R.g);
     if (r == 1) {
         int zone = R.g.run.zone;
         char body[224];
         bool final = zone == RPG_ZONES - 1;
+        bool opens_next = previous_unlocked < R.g.zone_unlocked;
+        bool opens_shore = zone == 0 && opens_next;
         if (final) snprintf(body, sizeof body, "%s", TR("Hai sconfitto il Drago Stellare.\nTutti e cinque i dungeon sono completati.",
                                                          "You defeated the Star Dragon.\nAll five dungeons are cleared."));
-        else if (zone + 1 == R.g.zone_unlocked)
+        else if (opens_shore)
+            snprintf(body, sizeof body, "%s", TR("Re delle Ossa sconfitto.\nLa Riva di Vetro è aperta.",
+                                                 "Bone King defeated.\nGlass Shore is open."));
+        else if (opens_next)
             snprintf(body, sizeof body, TR("Hai conquistato %s!\nProssima isola: %s.", "You conquered %s!\nNext island: %s."),
                      TX(rpg_zone(zone)->dungeon_name), TX(rpg_zone(zone + 1)->field_name));
         else snprintf(body, sizeof body, TR("Hai conquistato %s!", "You conquered %s!"), TX(rpg_zone(zone)->dungeon_name));
@@ -231,8 +258,15 @@ static void descend_choice(int leave) {
             size_t used = strlen(body);
             snprintf(body + used, sizeof body - used, "\n%s", bonus);
         }
-        leave_to_town(final ? TR("Isole completate", "All islands cleared") : TR("Dungeon completato!", "Dungeon cleared!"), body, ri(RI_TROPHY));
-        r_character_button_style(kit_dialog_button(dlg, TR("Mappa", "Map"), COL_PANEL_HI, on_go, R_MAP), false);
+        lv_obj_t *ok = leave_to_town(final ? TR("Isole completate", "All islands cleared") : TR("Dungeon completato!", "Dungeon cleared!"),
+                                    body, ri(RI_TROPHY));
+        if (opens_shore) {
+            const char *shore = TX(rpg_zone(1)->field_name);
+            r_character_button_style(ok, false);
+            r_character_button_style(kit_dialog_button(dlg, shore, COL_BTN_OK, on_spot, 1), true);
+        } else {
+            r_character_button_style(kit_dialog_button(dlg, TR("Mappa", "Map"), COL_PANEL_HI, on_go, R_MAP), false);
+        }
         return;
     }
     r_save_now();
@@ -258,6 +292,11 @@ static void stairs_dialog(void) {
     if (reward[0]) {
         size_t used = strlen(body);
         snprintf(body + used, sizeof body - used, "\n%s", reward);
+    }
+    if (pending_crypt_shortcut()) {
+        size_t used = strlen(body);
+        snprintf(body + used, sizeof body - used, "\n%s",
+                 TR("Sblocchi l’accesso dal piano 10.", "Unlocks entry from floor 10."));
     }
     dlg = dungeon_dialog(TR("Scale", "Stairs"), body, ri(RI_STAIRS));
     kit_dialog_button(dlg, TR("Scendi", "Descend"), COL_BTN_OK, on_descend, 0);

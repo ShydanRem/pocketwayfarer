@@ -90,7 +90,17 @@ Il Re Gelatino fa due rimbalzi e poi uno schianto. Il segnale sopra l’arena an
 
 ![Lo schianto è annunciato prima della scelta e il pulsante Guardia è evidenziato](img/hero_rig/re-gelatino-schianto.png)
 
-Una volta sconfitto il Re Gelatino, scegli se scendere o tornare al borgo. Entrambe le opzioni registrano la conquista e sbloccano **Dal piano 6** ai Prati di Lumen. Il Re delle Ossa al piano 10 sblocca la Riva di Vetro.
+Una volta sconfitto il Re Gelatino, scegli se scendere o tornare al borgo. Entrambe le opzioni registrano la conquista e sbloccano **Dal piano 6** ai Prati di Lumen.
+
+### Dal piano 9 alla Riva di Vetro
+
+Alle scale del piano 9 puoi scendere o rientrare al borgo per curarti e preparare l’equipaggiamento. Entrambe le scelte sbloccano **Dal piano 10** ai Prati di Lumen. La scorciatoia porta all’ingresso del decimo piano, da cui attraversi le ultime stanze fino al Re delle Ossa. Dai Prati puoi ancora scegliere **Dal piano 6** o ripartire dall’ingresso principale.
+
+![Ai Prati di Lumen puoi scegliere da quale piano della Cripta ripartire](img/hero_rig/cripta-piano-dieci.png)
+
+Alla prima vittoria contro il Re delle Ossa, scegli **Riva di Vetro** sul riepilogo per raggiungere la nuova zona. Con **Ok** resti al borgo e puoi raggiungerla più tardi dalla mappa.
+
+![La prima conquista della Cripta apre la Riva di Vetro](img/hero_rig/cripta-riva.png)
 
 ## Alla Riva di Vetro
 
