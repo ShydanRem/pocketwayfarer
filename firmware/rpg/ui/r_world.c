@@ -448,6 +448,9 @@ static void crypt_entry(lv_obj_t *s) {
     r_character_button(s, TR("Guardiano", "Guardian"), CX, 244, 224, 42, false, on_room, 2);
     kit_label(s, &ln_font_body, RC_IVORY, guardian, CX, 294);
     kit_label(s, &wf_font_small, RC_MUTED, TR("2 Stamina per entrare", "Entry costs 2 stamina"), CX, 352);
+    hero_look look;
+    hero_look_from_game(&look, &R.g);
+    hero_obj(s, &look, HX_IDLE, 1, CX, 398);
     r_character_button(s, TR("Esci", "Exit"), 136, 397, 100, 42, false, on_exit_ask, 0);
     r_character_button(s, TR("Scorte", "Supplies"), 330, 397, 100, 42, false, on_supplies, 0);
 }
