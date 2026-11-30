@@ -56,9 +56,9 @@ dal tempo della fase e non introducono timer di regole separati.
 | | |
 |---|---|
 | App | partizione `factory` da 6 MB |
-| Salvataggio | partizione NVS `wf_nvs` (256 KB), un blob versionato con CRC32 (2.872 byte per l’RPG v5, header incluso), scritto in modo atomico da NVS |
+| Salvataggio | partizione NVS `wf_nvs` (256 KB), un blob versionato con CRC32 (2.872 byte per l’RPG v5, header incluso), scritto in modo atomico da NVS. Gli errori di lettura aprono la schermata di recupero. |
 | Grafica | sprite indicizzati 8 bit in flash, espansi in PSRAM (RGB565 + alfa) e liberati al cambio schermata. HD-2D: fondali 466×466 a 1×, attori 88×88 a 1×/2×; nel classico l'eroe resta composto da livelli ritagliati |
-| Binario | RPG con Lanternbound, quaranta avatar modulari, tutti gli ambienti del Classico e l’atlante. Circa 5,00 MiB con 17% libero nella partizione da 6 MiB. Il compagno è una build alternativa. [Dimensione e hash](roadmap/bastion-evidence/firmware.json) |
+| Binario | RPG con Lanternbound, quaranta avatar modulari, tutti gli ambienti del Classico e l’atlante. La preview.10 occupa circa 5,08 MiB e lascia il 15% libero nella partizione da 6 MiB. Il compagno è una build alternativa. |
 | Rendering | LVGL a buffer parziale (466×48 righe, DMA interna), lettura touch ogni 10 ms per i minigiochi di timing |
 
 ## Tempo
@@ -105,6 +105,7 @@ Dimensione esatta e hash della build: [firmware.json](lantern-evidence/firmware.
 Non ancora eseguito sull'hardware. Da verificare, in ordine:
 
 - [ ] avvio, luminosità, tocco (posizioni dei pulsanti sul bordo)
+- [ ] aggiornamento da preview.9 con backup già acquisito, **Erase device** disattivato, verifica di classe, equipaggiamento e progressi dopo il riavvio
 - [ ] fluidità di anello e parata (frame rate, latenza del tocco)
 - [ ] tasti BOOT/PWR, spegnimento e risveglio, consumi in light sleep
 - [ ] RTC: ora conservata a dispositivo spento con batteria

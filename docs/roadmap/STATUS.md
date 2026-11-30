@@ -1,6 +1,6 @@
 # Registro di avanzamento
 
-Aggiornato il 25 novembre 2026. Consegna corrente `0.10.0-preview.9`. [Roadmap operativa](../ROADMAP.md)
+Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.10`. [Roadmap operativa](../ROADMAP.md)
 
 ## Consegna R1 — atlante delle classi, 0.4.1-preview.1
 
@@ -158,3 +158,7 @@ La parata «Bene» riduce i danni del 45%. L’esito compare sopra l’arena in 
 ## R7.8 — progressione del Ladro
 
 L’Agilità può contribuire all’attacco dei pugnali. Il confronto nello Zaino indica l’attacco effettivo del personaggio. Il Ladro passa da 19 a 32 finali su 40 profili simulati con timing «Bene» e da 15 a 26 con parate miste. [Metodo e cattura nativa](rogue-dagger-evidence/README.md)
+
+## R8.1 — protezione del salvataggio
+
+Avvio distinto per profilo assente, valido o illeggibile. Il Pocket mostra l’avviso e lascia disponibile la partizione per il backup in caso di errore. Le prove su PC coprono v5, errori di lettura, avvio, sonno e risveglio. [Cattura e prove](save-recovery-evidence/README.md)

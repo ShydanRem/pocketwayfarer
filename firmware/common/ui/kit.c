@@ -166,6 +166,16 @@ lv_obj_t *kit_panel(lv_obj_t *parent, int x, int y, int w, int h) {
     return p;
 }
 
+void kit_save_error_screen(void) {
+    lv_obj_t *s = kit_screen(NULL);
+    lv_obj_t *panel = kit_panel(s, CX, CY, 326, 200);
+    lv_obj_set_style_border_color(panel, lv_color_hex(COL_GOLD), 0);
+    kit_label(s, &wf_font_big, COL_GOLD, "Salvataggio illeggibile", CX, 163);
+    kit_label(s, &wf_font_small, COL_TEXT, "Riavvia il Pocket.\nSe ricapita, fai un backup.", CX, 204);
+    kit_label(s, &wf_font_big, COL_GOLD, "Save could not be read", CX, 256);
+    kit_label(s, &wf_font_small, COL_TEXT, "Restart your Pocket.\nBack up if the warning returns.", CX, 297);
+}
+
 static void button_style(lv_obj_t *b, uint32_t color) {
     lv_color_t base = lv_color_hex(color);
     lv_obj_remove_style_all(b);

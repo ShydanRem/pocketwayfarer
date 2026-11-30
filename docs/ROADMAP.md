@@ -1,6 +1,6 @@
 # Roadmap di Pocket Wayfarer
 
-**Aggiornata il 25 novembre 2026.** Il percorso principale parte da un titolo unico e dalle otto classi base. Lo stesso eroe prosegue nel borgo, nei cinque ambienti e nei dungeon. Il cambio di famiglia conserva i progressi di ogni via. Lanternbound è una spedizione extra nei Servizi del borgo. [Registro di avanzamento](roadmap/STATUS.md)
+**Aggiornata il 30 novembre 2026.** Il percorso principale parte da un titolo unico e dalle otto classi base. Lo stesso eroe prosegue nel borgo, nei cinque ambienti e nei dungeon. Il cambio di famiglia conserva i progressi di ogni via. Lanternbound è una spedizione extra nei Servizi del borgo. [Registro di avanzamento](roadmap/STATUS.md)
 
 ## Obiettivo e regole di avanzamento
 
@@ -196,6 +196,7 @@ Arma, mano secondaria e testa sono i canali grafici dell’equipaggiamento già 
 | **R7.6 · ritmo della campagna** | PE per la prima conquista dei piani e Missili arcani magici. Confronto su 128 profili simulati. Da misurare sul Pocket i tempi reali e le scelte di recupero. [Bilanciamento e cattura nativa](roadmap/campaign-pacing-evidence/README.md) |
 | **R7.7 · efficacia e lettura della parata** | «Bene» assorbe il 45% del danno. Quattro esiti leggibili in italiano e inglese. Confronto su 192 profili con timing fisso e misto. [Risultati e catture](roadmap/parry-feedback-evidence/README.md) |
 | **R7.8 · progressione del Ladro** | I pugnali sfruttano l’Agilità. Lo Zaino mostra l’attacco dell’eroe dopo il cambio d’arma. Confronto su 40 nuovi profili del Ladro e verifica delle altre sette famiglie. [Risultati e catture](roadmap/rogue-dagger-evidence/README.md) |
+| **R8.1 · protezione del salvataggio** | Schermata di recupero per salvataggi illeggibili o inaccessibili. Compatibilità v5 confrontata con la preview.9. [Cattura e collaudo](roadmap/save-recovery-evidence/README.md) |
 | **R8 · candidata 1.0** | Installazione pulita e aggiornamento da una preview con dati, prove sul Pocket di anello, parata e sonno/risveglio, sessione lunga, controllo del budget e pacchetto di ripristino. |
 
 Il primo obiettivo di design è una scelta comprensibile, non più numeri sullo schermo. Registrare, con consenso e senza introdurre account, osservazioni di playtest: tempi reali di spedizione, motivo delle sconfitte, scelte di percorso/reliquia, uso di Guardia/supporti e volontà di iniziare un altro viaggio. Una sessione di 5–8 minuti è una **ipotesi da provare**, non un dato già misurato.

@@ -39,6 +39,7 @@ void gfx_release_screen(void);      /* after old widgets are deleted: frees all 
 void gfx_on_scene_release(void (*cleanup)(void)); /* register once; duplicates ignored */
 /* New active screen with an optional full-screen scene (156x156 art shown at 3x). */
 lv_obj_t *kit_screen(const wf_sprite *scene);
+void kit_save_error_screen(void);
 lv_obj_t *kit_img(lv_obj_t *parent, const wf_sprite *s, int scale, int x, int y);
 void kit_img_set(lv_obj_t *img, const wf_sprite *s, int scale);
 lv_obj_t *kit_label(lv_obj_t *parent, const lv_font_t *font, uint32_t color, const char *text, int x, int y);

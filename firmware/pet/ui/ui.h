@@ -29,7 +29,7 @@ wf_game *wf_ui_game(void);
 enum {
     WF_SCR_ONBOARD, WF_SCR_HOME, WF_SCR_MENU, WF_SCR_FEED, WF_SCR_PLAY, WF_SCR_TRAIN, WF_SCR_MAP,
     WF_SCR_ZONE, WF_SCR_BATTLE, WF_SCR_LINK, WF_SCR_BAG, WF_SCR_SHOP, WF_SCR_DIARY, WF_SCR_DUEL,
-    WF_SCR_COUNT
+    WF_SCR_SAVE_ERROR, WF_SCR_COUNT
 };
 void wf_ui_goto(int screen);
 int wf_ui_screen(void);
