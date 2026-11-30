@@ -1,6 +1,6 @@
 # Registro di avanzamento
 
-Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.11`. [Roadmap operativa](../ROADMAP.md)
+Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.12`. [Roadmap operativa](../ROADMAP.md)
 
 ## Consegna R1 — atlante delle classi, 0.4.1-preview.1
 
@@ -166,3 +166,7 @@ Avvio distinto per profilo assente, valido o illeggibile. Il Pocket mostra l’a
 ## R8.2 — bivio della Cripta
 
 Il primo piano offre recupero al Riparo o combattimento contro il Guardiano. Il premio della prima conquista arriva alle scale e dal borgo si può aprire lo Zaino, equipaggiare l’arma e ripartire. Le prove LVGL coprono entrambi i passaggi in italiano e inglese. [Catture e bilanciamento](crypt-fork-evidence/README.md)
+
+## R8.3 — secondo viaggio nella Cripta
+
+Dal borgo si ritorna direttamente al secondo piano dopo il primo completamento. Il Cunicolo offre recupero e scorte, l’Ossario un incontro contro due nemici e un premio di prima conquista. Le prove su PC coprono il ciclo dal Guardiano alla forgia in italiano e inglese, oltre al recupero dalle scale con un salvataggio v5. Il prossimo test sul Pocket segue lo stesso percorso e misura se il bivio si legge al primo sguardo e quanto tempo richiede il secondo viaggio. [Catture, simulazione e scenari di prova](crypt-floor-two-evidence/README.md)

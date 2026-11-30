@@ -1,5 +1,12 @@
 # Note di versione
 
+## 0.10.0-preview.12 — 30 novembre 2026
+
+- La prima conquista della Cripta sblocca **Dal piano 2** ai Prati di Lumen.
+- Al secondo piano, il Cunicolo offre recupero e un mercante. Nell’Ossario combatti uno Scheletro e un Pipistrello. Alla prima conquista via Ossario ritiri due minerali alle scale.
+- Tornando al borgo con i minerali del premio, **Forgia** apre direttamente il potenziamento dell’arma equipaggiata.
+- I salvataggi v5 con una discesa già avviata conservano la mappa della discesa.
+
 ## 0.10.0-preview.11 — 30 novembre 2026
 
 - Il primo piano della Cripta dei Lumi apre con due passaggi. Il Riparo recupera PV e PM. Il Guardiano è uno Scheletro d’élite.

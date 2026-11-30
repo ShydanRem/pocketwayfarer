@@ -459,9 +459,10 @@ typedef struct {
 void rpg_battle_finish(rpg_game *g, const rpg_battle *b, rpg_loot *loot);
 
 /* ---- Dungeons & fields (world.c) --------------------------------------------------- */
-/* checkpoint 1 starts at floor 6 once the mid boss was beaten. */
-int rpg_dungeon_enter(rpg_game *g, int zone, int checkpoint, uint32_t now);
+enum { RPG_DUNGEON_ENTRANCE, RPG_DUNGEON_CHECKPOINT, RPG_DUNGEON_FLOOR_TWO };
+int rpg_dungeon_enter(rpg_game *g, int zone, int entry, uint32_t now);
 bool rpg_dungeon_checkpoint(const rpg_game *g, int zone);
+bool rpg_crypt_shortcut(const rpg_game *g, int zone);
 bool rpg_crypt_fork(const rpg_run *run);
 void rpg_dungeon_floor(rpg_run *run);            /* generates the current floor */
 bool rpg_room_reachable(const rpg_run *run, int row, int col);
@@ -479,9 +480,9 @@ typedef struct {
 void rpg_room_resolve(rpg_game *g, rpg_room_result *res, rpg_foe *foes, int *n);
 /* Base XP available when settling the first completion of the current floor. */
 uint32_t rpg_dungeon_first_clear_xp(const rpg_game *g);
-enum { CRYPT_REWARD_NONE, CRYPT_REWARD_POTION, CRYPT_REWARD_WEAPON, CRYPT_REWARD_GOLD };
-enum { CRYPT_REWARD_FALLBACK_GOLD = 15 };
-/* First-floor bonus available at the stairs. Fills weapon only for a weapon reward. */
+enum { CRYPT_REWARD_NONE, CRYPT_REWARD_POTION, CRYPT_REWARD_WEAPON, CRYPT_REWARD_GOLD, CRYPT_REWARD_ORE };
+enum { CRYPT_REWARD_FALLBACK_GOLD = 15, CRYPT_REWARD_ORE_COUNT = 2 };
+/* First-clear route bonus available at the stairs. Fills weapon only for a weapon reward. */
 int rpg_crypt_reward(const rpg_game *g, rpg_item *weapon);
 int rpg_dungeon_descend(rpg_game *g);            /* after stairs/boss */
 void rpg_dungeon_leave(rpg_game *g, bool defeated);

@@ -61,6 +61,17 @@ Alla prima conquista ritiri alle scale il bonus del passaggio scelto. Il Riparo 
 
 ![Il riepilogo al borgo mostra l’arma e apre lo Zaino](img/hero_rig/cripta-rientro.png)
 
+Dopo la prima conquista, ai Prati di Lumen compare **Dal piano 2**. Puoi raggiungere lo stesso bivio scegliendo **Scendi** alle scale del primo piano.
+
+![Il Cunicolo offre recupero e un mercante. L’Ossario propone uno scontro con due nemici](img/hero_rig/cripta-piano-due.png)
+
+- **Cunicolo.** La fontana recupera fino al 40% dei PV e PM massimi. La stanza successiva ospita un mercante.
+- **Ossario.** Affronti uno Scheletro e un Pipistrello. Se conquisti il secondo piano per la prima volta da questo passaggio, alle scale ricevi **due minerali**. Se ne hai già 98 o 99, ricevi **15 oro**. Dopo la prima conquista, l’Ossario dà i PE e il bottino dello scontro.
+
+Se torni al borgo con i due minerali del premio, scegli **Forgia** dal riepilogo per vedere il costo e la probabilità del prossimo potenziamento. Un’arma di livello 1 già a +1 passa a +2 con **32 oro e 1 minerale**, con riuscita garantita.
+
+![La forgia mostra l’arma, il costo e la probabilità prima di spendere i minerali](img/hero_rig/cripta-forgia.png)
+
 La mappa procede dal basso verso l’alto. Scegli una stanza con il bordo dorato, collegata alla tua posizione. **Qui** indica la stanza in cui sei. **Visitata** marca una sosta precedente e **?** indica una stanza ancora da scoprire. I nodi dorati mostrano il tipo di stanza prima che tu entri. Una stanza ordinaria costa 2 punti Stamina.
 
 Quando raggiungi le scale o sconfiggi il boss su un piano mai completato, guadagni un bonus di **PE eroe e PE classe**. Alle scale puoi scendere o tornare al borgo con lo stesso bonus. Il gioco usa il tuo record per assegnarlo una sola volta per piano, anche sui profili esistenti.

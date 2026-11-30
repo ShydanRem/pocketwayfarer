@@ -478,6 +478,16 @@ static void dagger_comparison(void) {
     puts("dagger comparison: both swaps, matching actual ATK, bilingual scaling hint and saved loadout");
 }
 
+static void win_crypt_battle(void) {
+    for (int elapsed = 0; elapsed < 32000 && rpg_battle_phase() != 7; elapsed += 5) {
+        if (rpg_battle_phase() == 1) press(TR("Attacco", "Attack"));
+        if (rpg_battle_ring_quality_now() == WF_Q_PERFECT || rpg_battle_parry_quality_now() == WF_Q_PERFECT)
+            assert(wf_app_key(WF_KEY_BOOT_DOWN));
+        run(5);
+    }
+    assert(R.g.classic.outcome == B_WON);
+}
+
 static void crypt_routes(void) {
     for (int lang = 0; lang < 2; lang++) for (int col = 0; col <= 2; col += 2) {
         rpg_new_hero profile = {.name = "Vesper", .cls = FAM_ROGUE, .lang = (uint8_t)lang};
@@ -489,6 +499,7 @@ static void crypt_routes(void) {
         rpg_stats_get(&R.g, &stats);
         if (!col) R.g.hero.hp = stats.max_hp / 2;
         r_go(R_ZONE);
+        assert(!find(lv_screen_active(), TR("Dal piano 2", "From floor 2")));
         press(TX(rpg_zone(0)->dungeon_name));
         assert(R.screen == R_DUNGEON && rpg_crypt_fork(&R.g.run));
         int32_t hp = R.g.hero.hp;
@@ -500,13 +511,7 @@ static void crypt_routes(void) {
             press(TR("Guardiano", "Guardian"));
             run(1250);
             assert(find(lv_screen_active(), TX(rpg_species(SP_SKELETON)->name)));
-            for (int elapsed = 0; elapsed < 26000 && rpg_battle_phase() != 7; elapsed += 5) {
-                if (rpg_battle_phase() == 1) press(TR("Attacco", "Attack"));
-                if (rpg_battle_ring_quality_now() == WF_Q_PERFECT || rpg_battle_parry_quality_now() == WF_Q_PERFECT)
-                    assert(wf_app_key(WF_KEY_BOOT_DOWN));
-                run(5);
-            }
-            assert(R.g.classic.outcome == B_WON);
+            win_crypt_battle();
             if (lang) {
                 wf_app_start(saved, saved_len);
                 run(100);
@@ -550,11 +555,58 @@ static void crypt_routes(void) {
         else assert(R.g.cons[CO_POTION] == potions + 1);
         press(TR("Mappa", "Map"));
         press(TX(rpg_zone(0)->field_name));
-        press(TX(rpg_zone(0)->dungeon_name));
-        assert(R.screen == R_DUNGEON && R.g.run.row == -1 && R.g.best_floor[0] == 1);
-        assert(find(lv_screen_active(), TR("Uno Scheletro d’élite\nPE e bottino dell’incontro", "One elite Skeleton\nBattle XP and loot")));
+        assert(find(lv_screen_active(), TR("Dal piano 2", "From floor 2")));
+        if (!col) {
+            press(TX(rpg_zone(0)->dungeon_name));
+            assert(R.screen == R_DUNGEON && R.g.run.floor == 1 && R.g.run.row == -1);
+            assert(find(lv_screen_active(), TR("Uno Scheletro d’élite\nPE e bottino dell’incontro", "One elite Skeleton\nBattle XP and loot")));
+            press(TR("Riparo", "Shelter")); press(TR("Avanti", "Onward"));
+            click(131, 282); press(TR("Avanti", "Onward"));
+            click(CX, 224); assert(R.screen == R_SHOP); press(TR("Indietro", "Back"));
+            click(131, 166); press(TR("Avanti", "Onward"));
+            press(TR("Scale", "Stairs")); press(TR("Scendi", "Descend"));
+            assert(R.screen == R_DUNGEON && R.g.run.floor == 2 && R.g.run.row == -1);
+            press(TR("Cunicolo", "Tunnel")); press(TR("Avanti", "Onward"));
+            click(131, 282); assert(R.screen == R_SHOP); press(TR("Indietro", "Back"));
+            click(CX, 224); press(TR("Avanti", "Onward"));
+            click(CX, 166); press(TR("Avanti", "Onward"));
+            press(TR("Scale", "Stairs"));
+            int ore = R.g.cons[CO_ORE];
+            assert(R.g.best_floor[0] == 1 && rpg_dungeon_first_clear_xp(&R.g));
+            assert(rpg_crypt_reward(&R.g, NULL) == CRYPT_REWARD_NONE);
+            press(TR("Città", "Town"));
+            assert(R.screen == R_TOWN && R.g.best_floor[0] == 2 && R.g.cons[CO_ORE] == ore);
+            continue;
+        }
+        press(TR("Dal piano 2", "From floor 2"));
+        assert(R.screen == R_DUNGEON && R.g.run.floor == 2 && R.g.run.row == -1 && R.g.best_floor[0] == 1);
+        assert(find(lv_screen_active(), TR("Cunicolo", "Tunnel")));
+        shot(lang ? "cripta-piano-due-en" : "cripta-piano-due-it");
+        press(TR("Ossario", "Ossuary"));
+        assert(R.screen == R_BATTLE);
+        win_crypt_battle();
+        press(TR("Continua", "Continue"));
+        assert(R.screen == R_DUNGEON && R.g.run.cleared[0] == 1u << 2);
+        click(335, 282); press(TR("Avanti", "Onward"));
+        click(CX, 224); press(TR("Avanti", "Onward"));
+        click(CX, 166); press(TR("Avanti", "Onward"));
+        press(TR("Scale", "Stairs"));
+        wf_app_start(saved, saved_len);
+        assert(R.screen == R_DUNGEON && R.g.run.floor == 2 && R.g.run.row == RPG_ROWS);
+        assert(R.g.best_floor[0] == 1 && rpg_crypt_reward(&R.g, NULL) == CRYPT_REWARD_ORE);
+        int ore = R.g.cons[CO_ORE];
+        press(TR("Città", "Town"));
+        assert(R.g.best_floor[0] == 2 && R.g.cons[CO_ORE] == ore + CRYPT_REWARD_ORE_COUNT);
+        press(TR("Forgia", "Forge"));
+        assert(R.screen == R_FORGE && R.forge_pick == SLOT_WEAPON);
+        shot(lang ? "cripta-forgia-en" : "cripta-forgia-it");
+        press(TR("Potenzia", "Upgrade"));
+        assert(R.g.hero.equip[SLOT_WEAPON].plus == 2 && R.g.cons[CO_ORE] == ore + CRYPT_REWARD_ORE_COUNT - 1);
+        wf_app_start(saved, saved_len);
+        assert(R.screen == R_TOWN && R.g.best_floor[0] == 2 && R.g.hero.equip[SLOT_WEAPON].plus == 2);
+        assert(R.g.cons[CO_ORE] == ore + CRYPT_REWARD_ORE_COUNT - 1);
     }
-    puts("Crypt fork: native IT/EN shelter heal and guardian battle, entrance and stairs reload, rewards and equip from town");
+    puts("Crypt routes: native IT/EN floor 2 via stairs or shortcut, Tunnel merchant, Ossuary win, reload and forge +2");
 }
 
 static void save_recovery(void) {

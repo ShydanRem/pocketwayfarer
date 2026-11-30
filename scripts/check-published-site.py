@@ -96,6 +96,8 @@ def check(base, commit):
         'confronto-pugnale': 'hero_rig/confronto-pugnale',
         'salvataggio-protetto': 'hero_rig/salvataggio-protetto',
         'cripta-rientro': 'hero_rig/cripta-rientro',
+        'cripta-piano-due': 'hero_rig/cripta-piano-due',
+        'cripta-forgia': 'hero_rig/cripta-forgia',
     }
     for name, source in screenshots.items():
         data,mime=get('assets/screens/'+name+'.png')
