@@ -76,6 +76,28 @@ static void set_info(const char *t) {
     lv_label_set_text(lv_obj_get_child(B.info, 0), t);
     lv_obj_remove_flag(B.info, LV_OBJ_FLAG_HIDDEN);
 }
+
+static void show_choice_info(void) {
+    if (B.target < 0) { set_info(NULL); return; }
+    const rpg_foe *f = &B.b.foe[B.target];
+    int intent = rpg_foe_intent(f);
+    if (intent >= 0) {
+        const bool stunned = f->status == STS_STUN || f->status == STS_FREEZE;
+        const bool slam = !stunned && intent == FOE_HEAVY;
+        const char *hint = TR("Rimbalzo in arrivo", "Bounce incoming");
+        if (slam) hint = TR("Schianto in arrivo!", "Slam incoming!");
+        if (stunned) hint = TR("Salta il prossimo turno", "Skips the next turn");
+        if (B.illustrated) {
+            r_character_button_style(B.buttons[0], !slam);
+            r_character_button_style(B.buttons[3], slam);
+        }
+        char buf[72];
+        snprintf(buf, sizeof buf, "%s\n%s", TX(rpg_species(f->species)->name), hint);
+        set_info(buf);
+    } else if (rpg_guide_needs(&R.g, RPG_GUIDE_RING) && !R.g.auto_battle) {
+        set_info(TR("Inizia con Attacco", "Start with Attack"));
+    } else set_info(B.illustrated ? TX(rpg_species(f->species)->name) : NULL);
+}
 static const char *ring_prompt(void) {
     return rpg_guide_needs(&R.g, RPG_GUIDE_RING)
         ? TR("Scintilla nell’arco\nTocca o BOOT", "Spark in the arc\nTap or BOOT")
@@ -93,6 +115,7 @@ static bool waiting_for_input(void) {
         B.ready_until = 0;
         if (B.phase == PH_RING) set_info(ring_prompt());
         else if (B.phase == PH_PARRY) set_info(parry_prompt());
+        else if (B.phase == PH_CHOOSE) show_choice_info();
     }
     return false;
 }
@@ -416,9 +439,7 @@ static void hero_turn(void) {
         return;
     }
     place_marker();
-    if (rpg_guide_needs(&R.g, RPG_GUIDE_RING) && !R.g.auto_battle)
-        set_info(TR("Inizia con Attacco", "Start with Attack"));
-    else set_info(B.illustrated ? TX(rpg_species(B.b.foe[B.target].species)->name) : NULL);
+    show_choice_info();
     show_buttons(true);
     phase(PH_CHOOSE);
 }
@@ -446,7 +467,11 @@ static void after_events(void) {
         static const wf_text moves[] = {{"attacca", "attacks"}, {"colpo pesante!", "heavy blow!"}, {"raffica!", "flurry!"},
                                         {"soffio!", "breath!"}, {"si cura", "heals"}, {"maledizione!", "curse!"}};
         char buf[64];
-        snprintf(buf, sizeof buf, "%s: %s", TX(rpg_species(B.b.foe[i].species)->name), TX(moves[B.b.foe_move % 6]));
+        const rpg_foe *f = &B.b.foe[i];
+        const char *move = TX(moves[B.b.foe_move % 6]);
+        if (f->species == SP_SLIME_KING)
+            move = B.b.foe_move == FOE_HEAVY ? TR("schianto!", "slam!") : TR("rimbalza", "bounces");
+        snprintf(buf, sizeof buf, "%s: %s", TX(rpg_species(f->species)->name), move);
         set_info(buf);
         if (B.combat_rig) hero_obj_pose(B.hero, B.pending.kind == ACT_GUARD ? HP_GUARD : HP_IDLE);
         phase(PH_TELEGRAPH);
@@ -625,7 +650,8 @@ static void on_foe(lv_event_t *e) {
     if (B.b.foe[i].hp <= 0) return;
     B.target = i;
     place_marker();
-    if (B.illustrated) set_info(TX(rpg_species(B.b.foe[i].species)->name));
+    if (rpg_foe_intent(&B.b.foe[i]) >= 0) show_choice_info();
+    else if (B.illustrated) set_info(TX(rpg_species(B.b.foe[i].species)->name));
 }
 
 static void on_parry_tap(lv_event_t *e) {

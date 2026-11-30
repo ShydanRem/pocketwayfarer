@@ -1,5 +1,11 @@
 # Note di versione
 
+## 0.10.0-preview.13 — 30 novembre 2026
+
+- La soglia del Re Gelatino al piano 5 mostra il suo ritmo e permette di usare le scorte prima dello scontro.
+- Il Re Gelatino alterna due rimbalzi e uno schianto. Lo schianto viene annunciato prima che tu scelga la mossa, con **Guardia** in evidenza.
+- Dopo la sospensione, l’avviso del turno torna visibile appena finisce il conto alla rovescia.
+
 ## 0.10.0-preview.12 — 30 novembre 2026
 
 - La prima conquista della Cripta sblocca **Dal piano 2** ai Prati di Lumen.

@@ -629,8 +629,9 @@ static void crypt_flow(void) {
         R.g.auto_battle = 0;
         stage_boss_floor(5);
         press("Boss");
+        press(TR("Combatti", "Fight"));
         run(1300);
-        assert(find(lv_screen_active(), TR("Re Gelatino", "Slime King")));
+        assert(find(lv_screen_active(), TR("Re Gelatino\nRimbalzo in arrivo", "Slime King\nBounce incoming")));
         auto_win();
         press(TR("Continua", "Continue"));
         press(TR("Città", "Town"));

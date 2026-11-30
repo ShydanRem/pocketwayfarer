@@ -1,6 +1,6 @@
 # Registro di avanzamento
 
-Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.12`. [Roadmap operativa](../ROADMAP.md)
+Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.13`. [Roadmap operativa](../ROADMAP.md)
 
 ## Consegna R1 — atlante delle classi, 0.4.1-preview.1
 
@@ -170,3 +170,7 @@ Il primo piano offre recupero al Riparo o combattimento contro il Guardiano. Il 
 ## R8.3 — secondo viaggio nella Cripta
 
 Dal borgo si ritorna direttamente al secondo piano dopo il primo completamento. Il Cunicolo offre recupero e scorte, l’Ossario un incontro contro due nemici e un premio di prima conquista. Le prove su PC coprono il ciclo dal Guardiano alla forgia in italiano e inglese, oltre al recupero dalle scale con un salvataggio v5. Il prossimo test sul Pocket segue lo stesso percorso e misura se il bivio si legge al primo sguardo e quanto tempo richiede il secondo viaggio. [Catture, simulazione e scenari di prova](crypt-floor-two-evidence/README.md)
+
+## R8.4 — primo boss della Cripta
+
+Il Re Gelatino annuncia lo schianto prima della mossa dell’eroe. La soglia del boss consente di usare le scorte, e la prova su PC verifica Guardia, parata, ripresa e sblocco del piano 6 in italiano e inglese. Sul Pocket resta da misurare se il segnale fa cambiare davvero la mossa e se lo scontro mantiene un buon ritmo. [Catture e confronto con la preview.12](slime-king-evidence/README.md)

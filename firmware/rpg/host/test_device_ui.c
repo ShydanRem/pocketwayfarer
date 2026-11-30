@@ -488,6 +488,89 @@ static void win_crypt_battle(void) {
     assert(R.g.classic.outcome == B_WON);
 }
 
+static void slime_king_ui(void) {
+    for (int lang = 0; lang < 2; lang++) {
+        rpg_new_hero profile = {.name = "Luce", .cls = FAM_WARRIOR, .lang = (uint8_t)lang};
+        rpg_game_new(&R.g, &profile, r_now(), 470);
+        wf_lang = R.g.lang;
+        R.loaded = true;
+        R.zone = 0;
+        R.g.hero.level = 7;
+        R.g.hero.stat[ST_STR] = 82; /* Win quickly after exercising the pattern. */
+        R.g.hero.stat[ST_AGI] = 1;
+        R.g.hero.stat[ST_VIT] = 40;
+        rpg_stats stats;
+        rpg_stats_get(&R.g, &stats);
+        R.g.hero.hp = stats.max_hp / 2;
+        R.g.hero.sp = stats.max_sp / 2;
+        R.g.best_floor[0] = 4;
+        assert(rpg_dungeon_enter(&R.g, 0, RPG_DUNGEON_ENTRANCE, r_now()) == RPG_OK);
+        R.g.run.floor = 5;
+        rpg_dungeon_floor(&R.g.run);
+        R.g.run.row = RPG_ROWS - 1;
+        for (int col = 0; col < RPG_COLS; col++) {
+            R.g.run.col = (int8_t)col;
+            if (rpg_room_reachable(&R.g.run, RPG_ROWS, 1)) break;
+        }
+        assert(rpg_room_reachable(&R.g.run, RPG_ROWS, 1));
+        r_go(R_DUNGEON);
+        int stamina = R.g.hero.stamina;
+        uint32_t seed = R.g.rng_state;
+        press("Boss");
+        assert(find(lv_layer_top(), TX(rpg_species(SP_SLIME_KING)->name)));
+        assert(R.g.run.row == RPG_ROWS - 1 && !R.g.classic.active && R.g.rng_state == seed);
+        shot(lang ? "re-gelatino-soglia-en" : "re-gelatino-soglia-it");
+        press(TR("Indietro", "Back"));
+        assert(!find(lv_layer_top(), TR("Combatti", "Fight")));
+        press("Boss");
+        press(TR("Scorte", "Supplies"));
+        int32_t hp = R.g.hero.hp;
+        int potions = R.g.cons[CO_POTION];
+        press(TR("Pozione", "Potion"));
+        assert(R.g.hero.hp > hp && R.g.cons[CO_POTION] == potions - 1 && !R.g.classic.active);
+        press("Boss");
+        press(TR("Combatti", "Fight"));
+        assert(R.screen == R_BATTLE && R.g.run.row == RPG_ROWS && R.g.hero.stamina == stamina);
+        wf_app_start(saved, saved_len);
+        assert(R.screen == R_DUNGEON && R.g.run.row == RPG_ROWS - 1 && R.g.cons[CO_POTION] == potions - 1);
+        press("Boss");
+        press(TR("Combatti", "Fight"));
+        run(1300);
+
+        for (int turn = 0; turn < 3; turn++) {
+            const char *hint = turn == 2 ? TR("Re Gelatino\nSchianto in arrivo!", "Slime King\nSlam incoming!")
+                                         : TR("Re Gelatino\nRimbalzo in arrivo", "Slime King\nBounce incoming");
+            assert(rpg_battle_phase() == 1 && find(lv_screen_active(), hint));
+            if (turn == 2) {
+                r_classic_suspend();
+                run(100);
+                r_classic_wake();
+                run(700);
+                assert(rpg_battle_phase() == 1 && find(lv_screen_active(), hint));
+                shot(lang ? "re-gelatino-schianto-en" : "re-gelatino-schianto-it");
+            }
+            press(TR("Guardia", "Guard"));
+            const char *strike = turn == 2 ? TR("Re Gelatino: schianto!", "Slime King: slam!")
+                                           : TR("Re Gelatino: rimbalza", "Slime King: bounces");
+            for (int t = 0; t < 700 && !find(lv_screen_active(), strike); t += 5) run(5);
+            assert(find(lv_screen_active(), strike));
+            const int quality = turn == 2 ? WF_Q_PERFECT : WF_Q_GOOD;
+            for (int t = 0; t < 1400 && rpg_battle_parry_quality_now() != quality; t += 5) run(5);
+            assert(rpg_battle_phase() == 6 && wf_app_key(WF_KEY_BOOT_DOWN));
+            for (int t = 0; t < 850 && rpg_battle_phase() != 1; t += 5) run(5);
+        }
+        assert(find(lv_screen_active(), TR("Re Gelatino\nRimbalzo in arrivo", "Slime King\nBounce incoming")));
+        win_crypt_battle();
+        press(TR("Continua", "Continue"));
+        assert(R.g.best_floor[0] == 4 && rpg_dungeon_first_clear_xp(&R.g));
+        press(lang ? "Descend" : "Città");
+        wf_app_start(saved, saved_len);
+        assert(R.g.best_floor[0] == 5 && rpg_dungeon_checkpoint(&R.g, 0));
+        assert(lang ? R.screen == R_DUNGEON && R.g.run.floor == 6 : R.screen == R_TOWN && !R.g.run.active);
+    }
+    puts("Slime King: bilingual preparation, retry, three moves with Guard, sleep/wake and floor 6 checkpoint");
+}
+
 static void crypt_routes(void) {
     for (int lang = 0; lang < 2; lang++) for (int col = 0; col <= 2; col += 2) {
         rpg_new_hero profile = {.name = "Vesper", .cls = FAM_ROGUE, .lang = (uint8_t)lang};
@@ -654,7 +737,7 @@ int main(int argc, char **argv) {
     lv_indev_set_read_cb(input, read_touch); lv_timer_set_period(lv_indev_get_read_timer(input), 10);
     new_adventure();
     cadence_and_judgment(); scene_lifetimes(); modal_and_gems(); primary_adventure(); pacing_ui(); parry_result_ui();
-    crypt_routes(); dagger_comparison(); save_recovery();
+    crypt_routes(); slime_king_ui(); dagger_comparison(); save_recovery();
     printf("device UI regressions: %d native captures; no physical latency claim\n", shots);
     return 0;
 }

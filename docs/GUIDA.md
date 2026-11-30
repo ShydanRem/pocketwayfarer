@@ -78,7 +78,19 @@ Quando raggiungi le scale o sconfiggi il boss su un piano mai completato, guadag
 
 ![Le scale del primo piano mostrano il bonus di prima conquista](img/hero_rig/bonus-piano.png)
 
-In basso **Scorte** apre pozioni ed eteri. Da inizio piano o dalle scale puoi rientrare col bottino. Dentro il piano, **Esci** usa una pergamena se la possiedi. Senza pergamena puoi ritirarti lasciando metà dell’oro trovato in quella discesa, conservando oggetti e checkpoint. Dopo il Re Gelatino al piano 5 puoi ripartire dal piano 6. Il Re delle Ossa al piano 10 sblocca la Riva di Vetro.
+In basso **Scorte** apre pozioni ed eteri. Da inizio piano o dalle scale puoi rientrare col bottino. Dentro il piano, **Esci** usa una pergamena se la possiedi. Senza pergamena puoi ritirarti lasciando metà dell’oro trovato in quella discesa, conservando oggetti e checkpoint.
+
+### Re Gelatino
+
+Al piano 5, tocca il nodo **Boss** quando è raggiungibile. Dalla soglia puoi entrare, tornare alla mappa o aprire **Scorte** per usare una pozione o un etere.
+
+![Alla soglia del Re Gelatino puoi usare le scorte prima di entrare](img/hero_rig/re-gelatino-soglia.png)
+
+Il Re Gelatino fa due rimbalzi e poi uno schianto. Il segnale sopra l’arena anticipa la prossima mossa. Quando vedi **Schianto in arrivo!**, puoi attaccare o scegliere **Guardia** per recuperare PM e dimezzare i danni del turno. Dopo Guardia puoi comunque tentare la parata con touch o BOOT. Uno stordimento rimanda la mossa.
+
+![Lo schianto è annunciato prima della scelta e il pulsante Guardia è evidenziato](img/hero_rig/re-gelatino-schianto.png)
+
+Una volta sconfitto il Re Gelatino, scegli se scendere o tornare al borgo. Entrambe le opzioni registrano la conquista e sbloccano **Dal piano 6** ai Prati di Lumen. Il Re delle Ossa al piano 10 sblocca la Riva di Vetro.
 
 ## Alla Riva di Vetro
 

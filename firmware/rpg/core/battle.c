@@ -400,6 +400,11 @@ static void end_round(rpg_battle *b) {
     b->state = B_HERO;
 }
 
+int rpg_foe_intent(const rpg_foe *f) {
+    if (f->species != SP_SLIME_KING) return -1;
+    return f->charge >= 2 ? FOE_HEAVY : FOE_HIT;
+}
+
 bool rpg_battle_next_foe(rpg_battle *b) {
     if (b->state != B_FOES) return false;
     b->ev_count = 0;
@@ -414,17 +419,23 @@ bool rpg_battle_next_foe(rpg_battle *b) {
             continue;
         }
         const rpg_species_info *s = rpg_species(f->species);
-        f->charge++;
-        int need = f->boss ? 2 : 3;
-        b->foe_move = FOE_HIT;
-        if (f->charge >= need && wf_rng_chance(&b->rng, 70)) {
-            b->foe_move = s->special;
-            f->charge = 0;
-            if (b->foe_move == FOE_HEAL) {          /* heals only someone who needs it */
-                bool hurt = false;
-                for (int k = 0; k < b->nfoes; k++)
-                    hurt |= b->foe[k].hp > 0 && b->foe[k].hp * 100 / b->foe[k].max_hp < 65;
-                if (!hurt) b->foe_move = FOE_HIT;
+        int move = rpg_foe_intent(f);
+        if (move >= 0) {
+            b->foe_move = (uint8_t)move;
+            f->charge = move == FOE_HEAVY ? 0 : f->charge + 1;
+        } else {
+            f->charge++;
+            int need = f->boss ? 2 : 3;
+            b->foe_move = FOE_HIT;
+            if (f->charge >= need && wf_rng_chance(&b->rng, 70)) {
+                b->foe_move = s->special;
+                f->charge = 0;
+                if (b->foe_move == FOE_HEAL) {          /* heals only someone who needs it */
+                    bool hurt = false;
+                    for (int k = 0; k < b->nfoes; k++)
+                        hurt |= b->foe[k].hp > 0 && b->foe[k].hp * 100 / b->foe[k].max_hp < 65;
+                    if (!hurt) b->foe_move = FOE_HIT;
+                }
             }
         }
         b->acting = (uint8_t)i;

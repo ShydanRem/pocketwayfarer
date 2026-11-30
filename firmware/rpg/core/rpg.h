@@ -435,6 +435,8 @@ void rpg_foe_make(rpg_foe *f, int species, int level, bool elite);
 void rpg_battle_start(rpg_battle *b, const rpg_game *g, const rpg_foe *foes, int n, uint32_t seed, int flags);
 bool rpg_battle_over(const rpg_battle *b);
 int rpg_battle_target(const rpg_battle *b, int preferred);   /* first alive foe */
+/* Visible next move, or -1 if the foe rolls its move when it acts. */
+int rpg_foe_intent(const rpg_foe *foe);
 /* Hero acts; quality is the ring timing (ignored for heals/buffs/items). */
 void rpg_battle_hero(rpg_battle *b, rpg_game *g, const rpg_action *a, int quality);
 /* Picks the next foe to act (state B_FOES); returns false when the round ended. */
