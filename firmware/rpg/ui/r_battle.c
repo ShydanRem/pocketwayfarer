@@ -94,6 +94,8 @@ static void show_choice_info(void) {
         char buf[72];
         snprintf(buf, sizeof buf, "%s\n%s", TX(rpg_species(f->species)->name), hint);
         set_info(buf);
+    } else if (f->species == SP_BLUE_SLIME) {
+        set_info(TR("Gelatino blu\nCura i feriti", "Blue Slime\nHeals wounded allies"));
     } else if (rpg_guide_needs(&R.g, RPG_GUIDE_RING) && !R.g.auto_battle) {
         set_info(TR("Inizia con Attacco", "Start with Attack"));
     } else set_info(B.illustrated ? TX(rpg_species(f->species)->name) : NULL);
@@ -650,7 +652,7 @@ static void on_foe(lv_event_t *e) {
     if (B.b.foe[i].hp <= 0) return;
     B.target = i;
     place_marker();
-    if (rpg_foe_intent(&B.b.foe[i]) >= 0) show_choice_info();
+    if (rpg_foe_intent(&B.b.foe[i]) >= 0 || B.b.foe[i].species == SP_BLUE_SLIME) show_choice_info();
     else if (B.illustrated) set_info(TX(rpg_species(B.b.foe[i].species)->name));
 }
 

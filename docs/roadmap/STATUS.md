@@ -1,6 +1,6 @@
 # Registro di avanzamento
 
-Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.14`. [Roadmap operativa](../ROADMAP.md)
+Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.15`. [Roadmap operativa](../ROADMAP.md)
 
 ## Consegna R1 — atlante delle classi, 0.4.1-preview.1
 
@@ -178,3 +178,7 @@ Il Re Gelatino annuncia lo schianto prima della mossa dell’eroe. La soglia del
 ## R8.5 — ultimo tratto della Cripta
 
 La conquista del piano 9 apre un accesso al piano 10 e rende più breve il ritorno dopo una sconfitta. Le prove native in italiano e inglese coprono il rientro dalle scale, il riavvio durante l’ultimo scontro e il passaggio diretto alla Riva di Vetro. Sul Pocket resta da osservare come si usano le due scorciatoie e quanto dura un nuovo tentativo. [Catture e scenari di prova](crypt-final-approach-evidence/README.md)
+
+## R8.6 — pattuglia della Riva di Vetro
+
+Il Gelatino blu può curare il Granchietto. Il suo ruolo è visibile prima dell’attacco, così la scelta del bersaglio ha un motivo. Il percorso di prova copre il riavvio, entrambi i bersagli e il ritorno alla Riva dopo la vittoria. Sul Pocket resta da osservare se il segnale viene letto e fa cambiare bersaglio. [Catture e confronto](glass-shore-patrol-evidence/README.md)
