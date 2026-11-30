@@ -493,6 +493,7 @@ void rpg_dungeon_leave(rpg_game *g, bool defeated);
 uint32_t rpg_dungeon_retreat(rpg_game *g);
 
 int rpg_field_encounter(rpg_game *g, int zone, rpg_foe *foes, int *n);
+int rpg_shore_patrol(rpg_game *g, rpg_foe *foes, int *n);
 int rpg_hunt_start(rpg_game *g, int zone, uint32_t now);
 typedef struct {
     uint32_t minutes, kills, xp, job_xp, gold;

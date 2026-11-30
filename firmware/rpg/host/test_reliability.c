@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "rpg.h"
+#include "timing.h"
 
 static const uint32_t T0 = 9800u * 86400u + 10u * 3600u;
 static void fresh(rpg_game *g) {
@@ -295,6 +296,41 @@ static void crypt_final_shortcut(void) {
     puts("Crypt floor 10: lock before floor 9, one clear reward, saved entry across return and defeat");
 }
 
+static void shore_patrol(void) {
+    rpg_game g;
+    fresh(&g);
+    rpg_foe foes[RPG_MAX_FOES];
+    int count;
+    const uint32_t seed = g.rng_state;
+    const int stamina = g.hero.stamina;
+    assert(rpg_shore_patrol(&g, foes, &count) == RPG_ERR_LOCKED && !count);
+    assert(g.rng_state == seed && g.hero.stamina == stamina);
+    g.zone_unlocked = 1;
+    g.hero.stamina = 0;
+    assert(rpg_shore_patrol(&g, foes, &count) == RPG_ERR_STAMINA && !count);
+    g.hero.stamina = (int16_t)stamina;
+    assert(rpg_shore_patrol(&g, foes, &count) == RPG_OK && count == 2);
+    assert(g.hero.stamina == stamina - 1);
+    assert(foes[0].species == SP_BLUE_SLIME && foes[1].species == SP_CRAB);
+    for (int i = 0; i < count; i++) assert(foes[i].level == rpg_zone(1)->min_level && !foes[i].elite);
+
+    bool healed = false;
+    for (uint32_t battle_seed = 1; battle_seed <= 32 && !healed; battle_seed++) {
+        rpg_battle b;
+        rpg_battle_start(&b, &g, foes, count, battle_seed, 0);
+        const rpg_action guard = {.kind = ACT_GUARD};
+        rpg_battle_hero(&b, &g, &guard, WF_Q_GOOD);
+        b.foe[1].hp = b.foe[1].max_hp / 2;
+        assert(rpg_battle_next_foe(&b) && b.acting == 0);
+        if (b.foe_move != FOE_HEAL) continue;
+        rpg_battle_foe(&b, WF_Q_GOOD);
+        assert(b.foe[1].hp == b.foe[1].max_hp / 2 + b.foe[1].max_hp / 5);
+        healed = true;
+    }
+    assert(healed);
+    puts("Glass Shore patrol: unlock and stamina checks, fixed pair and healer can recover a wounded ally on its first turn");
+}
+
 int main(void) {
     rpg_game g, a, b;
     fresh(&g); g.hero.hunger = 0; g.hero.morale = 100; a = b = g;
@@ -391,6 +427,7 @@ int main(void) {
     crypt_fork();
     crypt_second_floor();
     crypt_final_shortcut();
+    shore_patrol();
 
     fresh(&g);
     rpg_guide_reset(&g);

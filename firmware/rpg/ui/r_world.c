@@ -63,11 +63,11 @@ void scr_map(void) {
 
 /* ---- Zone ---------------------------------------------------------------------------- */
 static void on_fight(lv_event_t *e) {
-    (void)e;
+    bool patrol = (intptr_t)lv_event_get_user_data(e) != 0;
     rpg_foe foes[RPG_MAX_FOES];
     int n;
     rpg_classic_begin(&R.g);
-    int r = rpg_field_encounter(&R.g, R.zone, foes, &n);
+    int r = patrol ? rpg_shore_patrol(&R.g, foes, &n) : rpg_field_encounter(&R.g, R.zone, foes, &n);
     if (r != RPG_OK) { rpg_classic_cancel(&R.g); kit_toast(rpg_err(r), ri(r == RPG_ERR_STAMINA ? RI_STAMINA : RI_HEART)); return; }
     r_dirty();
     r_start_battle(foes, n, false, false);
@@ -96,6 +96,10 @@ void scr_zone(void) {
     lv_obj_t *s = r_scene(scene);
     int shortcut = RPG_DUNGEON_ENTRANCE;
     const char *shortcut_name = NULL;
+    const bool shore = R.zone == 1;
+    const bool guide_patrol = shore && R.g.best_floor[1] == 0;
+    char patrol[40];
+    if (shore) snprintf(patrol, sizeof patrol, TR("Pattuglia · Liv. %d", "Patrol · Lv. %d"), z->min_level);
     bool final_shortcut = rpg_crypt_final_shortcut(&R.g, R.zone);
     if (rpg_dungeon_checkpoint(&R.g, R.zone)) {
         shortcut = RPG_DUNGEON_CHECKPOINT;
@@ -116,9 +120,12 @@ void scr_zone(void) {
         kit_label(s, &ln_font_body, RC_IVORY, details, CX, 169);
         const bool guide_dungeon = R.zone == 0 && !rpg_guide_needs(&R.g, RPG_GUIDE_WIN) &&
                                    rpg_guide_needs(&R.g, RPG_GUIDE_ROOM);
-        r_character_button(s, TR("Combatti", "Fight"), 124, 222, 126, 52, !guide_dungeon, on_fight, 0);
-        r_character_button(s, TR("Caccia auto", "Auto hunt"), 342, 222, 126, 52, false, on_hunt, 0);
-        r_character_button(s, TX(z->dungeon_name), CX, 302, 240, 50, guide_dungeon, on_enter, RPG_DUNGEON_ENTRANCE);
+        const int field_y = shore ? 212 : 222, field_h = shore ? 42 : 52;
+        r_character_button(s, TR("Combatti", "Fight"), 124, field_y, 126, field_h, !guide_dungeon && !guide_patrol, on_fight, 0);
+        r_character_button(s, TR("Caccia auto", "Auto hunt"), 342, field_y, 126, field_h, false, on_hunt, 0);
+        if (shore) r_character_button(s, patrol, CX, 260, 210, 44, guide_patrol, on_fight, 1);
+        r_character_button(s, TX(z->dungeon_name), CX, shore ? 308 : 302, 240, shore ? 44 : 50,
+                           guide_dungeon, on_enter, RPG_DUNGEON_ENTRANCE);
         if (shortcut_name)
             r_character_button(s, shortcut_name, final_shortcut ? CX - 80 : CX, 352,
                                final_shortcut ? 150 : 184, 38, false, on_enter, shortcut);
@@ -139,7 +146,9 @@ void scr_zone(void) {
     lv_label_set_long_mode(b, LV_LABEL_LONG_WRAP);
     kit_round_button(s, ri(RI_SWORD), TR("Combatti", "Fight"), 124, 210, 80, 0xe8503a, on_fight, 0);
     kit_round_button(s, ri(RI_AUTO), TR("Caccia auto", "Auto hunt"), 342, 210, 80, 0x3aba6a, on_hunt, 0);
-    lv_obj_t *d = kit_text_button(s, TX(z->dungeon_name), CX, 300, 250, 50, 0x6a3a8a, on_enter, RPG_DUNGEON_ENTRANCE);
+    if (shore) kit_text_button(s, patrol, CX, 269, 210, 36, COL_BTN_OK, on_fight, 1);
+    lv_obj_t *d = kit_text_button(s, TX(z->dungeon_name), CX, shore ? 313 : 300, 250, shore ? 40 : 50,
+                                 0x6a3a8a, on_enter, RPG_DUNGEON_ENTRANCE);
     lv_obj_t *ic = lv_image_create(d);
     lv_image_set_src(ic, gfx_sprite(ri(RI_STAIRS), 2));
     lv_obj_align(ic, LV_ALIGN_LEFT_MID, 4, 0);

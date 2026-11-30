@@ -337,14 +337,20 @@ static int field_level(const rpg_game *g, int zone, wf_rng *r) {
     return clampi(g->hero.level + wf_rng_range(r, -2, 1), z->min_level, z->max_level);
 }
 
-int rpg_field_encounter(rpg_game *g, int zone, rpg_foe *foes, int *n) {
+static int field_encounter(rpg_game *g, int zone, rpg_foe *foes, int *n, bool patrol) {
     *n = 0;
     if (zone < 0 || zone >= RPG_ZONES || zone > g->zone_unlocked) return RPG_ERR_LOCKED;
     if (g->run.active || g->hunt.active) return RPG_ERR_BUSY;
     if (g->hero.stamina < 1) return RPG_ERR_STAMINA;
     if (g->hero.hp <= 0) return RPG_ERR_DEAD;
     wf_rng r = game_rng(g);
-    if (zone == 0 && !g->kills && rpg_guide_needs(g, RPG_GUIDE_WIN)) {
+    if (patrol) {
+        *n = 2;
+        const int level = rpg_zone(zone)->min_level;
+        rpg_foe_make(&foes[0], SP_BLUE_SLIME, level, false);
+        rpg_foe_make(&foes[1], SP_CRAB, level, false);
+        foes[0].charge = 2; /* The healer can spend its first turn on a wounded ally. */
+    } else if (zone == 0 && !g->kills && rpg_guide_needs(g, RPG_GUIDE_WIN)) {
         *n = 1;
         rpg_foe_make(&foes[0], SP_SLIME, 1, false);
     } else {
@@ -357,6 +363,14 @@ int rpg_field_encounter(rpg_game *g, int zone, rpg_foe *foes, int *n) {
     g->hero.stamina--;
     g->rng_state = r.s;
     return RPG_OK;
+}
+
+int rpg_field_encounter(rpg_game *g, int zone, rpg_foe *foes, int *n) {
+    return field_encounter(g, zone, foes, n, false);
+}
+
+int rpg_shore_patrol(rpg_game *g, rpg_foe *foes, int *n) {
+    return field_encounter(g, 1, foes, n, true);
 }
 
 /* ---- Idle hunting ---------------------------------------------------------------------- */

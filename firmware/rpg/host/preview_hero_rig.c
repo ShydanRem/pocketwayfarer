@@ -810,6 +810,30 @@ static void show_enemy_timing(const char *region, int lang) {
     assert(!"No parry window in the live encounter");
 }
 
+static void shore_patrol_flow(void) {
+    const char *patrol = TR("Pattuglia · Liv. 10", "Patrol · Lv. 10");
+    const char *healer = TR("Gelatino blu\nCura i feriti", "Blue Slime\nHeals wounded allies");
+    const int stamina = R.g.hero.stamina;
+    expedition_shot("riva", "invito-pattuglia");
+    press(patrol);
+    assert(R.screen == R_BATTLE && R.g.hero.stamina == stamina - 1 && R.g.classic.active == 1);
+    wf_app_start(saved, saved_len);
+    assert(R.screen == R_TOWN && R.g.hero.stamina == stamina);
+    map_zone(1);
+    press(patrol);
+    run(1300);
+    assert(find(lv_screen_active(), healer));
+    tap_classic_foe(1);
+    assert(find(lv_screen_active(), TX(rpg_species(SP_CRAB)->name)));
+    tap_classic_foe(0);
+    assert(find(lv_screen_active(), healer));
+    expedition_shot("riva", "pattuglia");
+    auto_win();
+    press(TR("Continua", "Continue"));
+    assert(R.screen == R_ZONE && R.zone == 1);
+    R.g.auto_battle = 0;
+}
+
 static void expedition_flow(int zone, const expedition_example *example) {
     const rpg_zone_info *z = rpg_zone(zone);
     const bool final_region = zone == RPG_ZONES - 1;
@@ -832,12 +856,16 @@ static void expedition_flow(int zone, const expedition_example *example) {
         assert(R.screen == R_ZONE && R.zone == zone);
         assert(find(lv_screen_active(), TX(z->field_name)));
         expedition_shot(example->region, example->landing);
+        if (zone == 1) shore_patrol_flow();
 
         rpg_foe foes[RPG_MAX_FOES];
         field_fixture(0x07, 3, foes);
         for (int i = 2; i >= 0; i--) {
             tap_classic_foe(i);
-            assert(find(lv_screen_active(), TX(rpg_species(foes[i].species)->name)));
+            const char *target = foes[i].species == SP_BLUE_SLIME
+                                 ? TR("Gelatino blu\nCura i feriti", "Blue Slime\nHeals wounded allies")
+                                 : TX(rpg_species(foes[i].species)->name);
+            assert(find(lv_screen_active(), target));
         }
         expedition_shot(example->region, "trio");
         press(TR("Attacco", "Attack"));

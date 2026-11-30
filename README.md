@@ -8,7 +8,7 @@ Un RPG fantasy HD-2D per **Waveshare ESP32-S3-Touch-AMOLED-1.75**, con schermo r
 
 **[Roadmap operativa](docs/ROADMAP.md)** · [Stato del lotto attivo](docs/roadmap/STATUS.md) · [Direzione artistica delle 40 classi](docs/CLASS-ART-BIBLE.md)
 
-> **0.10.0-preview.14** — Rientra al piano 10 dopo aver completato il nono. Sconfiggi il Re delle Ossa e raggiungi la Riva di Vetro dal riepilogo. [Note di versione](CHANGELOG.md)
+> **0.10.0-preview.15** — Alla Riva di Vetro puoi affrontare una pattuglia. Scegli se colpire il Gelatino blu che cura i feriti o il Granchietto. [Note di versione](CHANGELOG.md)
 
 ## Sul Pocket, in pochi passaggi
 

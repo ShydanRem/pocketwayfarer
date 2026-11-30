@@ -1,5 +1,10 @@
 # Note di versione
 
+## 0.10.0-preview.15 — 30 novembre 2026
+
+- Alla Riva di Vetro, **Pattuglia · Liv. 10** propone un Granchietto e un Gelatino blu e costa 1 Stamina. **Combatti** avvia ancora un incontro casuale.
+- Selezionare il Gelatino blu mostra che può curare i feriti. Nella pattuglia può usare la cura già al primo turno, se trova un bersaglio ferito.
+
 ## 0.10.0-preview.14 — 30 novembre 2026
 
 - Completare il piano 9 della Cripta sblocca **Dal piano 10** ai Prati di Lumen. Puoi tornare al borgo per prepararti e ripartire dall’ingresso del piano 10. Rimane disponibile anche **Dal piano 6**.

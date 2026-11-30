@@ -47,6 +47,7 @@ RIG_SCREENS['cripta-rientro'] = 'cripta-rientro'
 RIG_SCREENS.update({name: name for name in ('cripta-piano-due', 'cripta-forgia')})
 RIG_SCREENS.update({name: name for name in ('re-gelatino-soglia', 're-gelatino-schianto')})
 RIG_SCREENS.update({name: name for name in ('cripta-piano-dieci', 'cripta-riva')})
+RIG_SCREENS.update({name: name for name in ('riva-invito-pattuglia', 'riva-pattuglia')})
 
 
 def manual_html():

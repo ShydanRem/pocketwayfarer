@@ -106,7 +106,13 @@ Alla prima vittoria contro il Re delle Ossa, scegli **Riva di Vetro** sul riepil
 
 ![Riva di Vetro, gruppo di tre mostri e Leviatano sullo schermo circolare](img/hero_rig/riva-classico.png)
 
-Superata la Cripta dei Lumi, tocca **Riva di Vetro** sul lato sinistro della mappa del mondo. Gli incontri all’aperto coprono i livelli **10–20**. Da qui puoi aprire anche il **Tempio Sommerso**. Scegli le stanze dal basso verso l’alto seguendo i collegamenti dorati.
+Superata la Cripta dei Lumi, tocca **Riva di Vetro** sul lato sinistro della mappa del mondo. **Combatti** avvia un incontro casuale nei livelli **10–20**. Con **Pattuglia · Liv. 10** spendi **1 Stamina** e affronti un Gelatino blu e un Granchietto.
+
+![Il Gelatino blu selezionato mostra il suo ruolo prima dell’attacco](img/hero_rig/riva-pattuglia.png)
+
+Tocca un nemico per cambiare bersaglio. Il Gelatino blu può curare sé stesso o il compagno ferito. Se vuoi ridurre le cure durante lo scontro, sai chi colpire per primo.
+
+Dalla Riva puoi aprire il **Tempio Sommerso**. Scegli le stanze dal basso verso l’alto seguendo i collegamenti dorati.
 
 Al piano 5 il **Granchio corazzato** apre il checkpoint del piano 6. Al piano 10 il **Leviatano** chiude la discesa e sblocca il **Bosco Sussurrante**.
 

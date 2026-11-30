@@ -102,6 +102,8 @@ def check(base, commit):
         're-gelatino-schianto': 'hero_rig/re-gelatino-schianto',
         'cripta-piano-dieci': 'hero_rig/cripta-piano-dieci',
         'cripta-riva': 'hero_rig/cripta-riva',
+        'riva-invito-pattuglia': 'hero_rig/riva-invito-pattuglia',
+        'riva-pattuglia': 'hero_rig/riva-pattuglia',
     }
     for name, source in screenshots.items():
         data,mime=get('assets/screens/'+name+'.png')
