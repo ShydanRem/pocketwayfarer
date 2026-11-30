@@ -1,5 +1,11 @@
 # Note di versione
 
+## 0.10.0-preview.14 — 30 novembre 2026
+
+- Completare il piano 9 della Cripta sblocca **Dal piano 10** ai Prati di Lumen. Puoi tornare al borgo per prepararti e ripartire dall’ingresso del piano 10. Rimane disponibile anche **Dal piano 6**.
+- Alla prima vittoria contro il Re delle Ossa, il riepilogo apre direttamente la Riva di Vetro.
+- La nuova scorciatoia usa il record già salvato. Chi ha già raggiunto il piano 9 e ne ha registrato la conquista può usarla subito.
+
 ## 0.10.0-preview.13 — 30 novembre 2026
 
 - La soglia del Re Gelatino al piano 5 mostra il suo ritmo e permette di usare le scorte prima dello scontro.

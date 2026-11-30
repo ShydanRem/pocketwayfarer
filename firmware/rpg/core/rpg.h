@@ -461,10 +461,11 @@ typedef struct {
 void rpg_battle_finish(rpg_game *g, const rpg_battle *b, rpg_loot *loot);
 
 /* ---- Dungeons & fields (world.c) --------------------------------------------------- */
-enum { RPG_DUNGEON_ENTRANCE, RPG_DUNGEON_CHECKPOINT, RPG_DUNGEON_FLOOR_TWO };
+enum { RPG_DUNGEON_ENTRANCE, RPG_DUNGEON_CHECKPOINT, RPG_DUNGEON_FLOOR_TWO, RPG_DUNGEON_FLOOR_TEN };
 int rpg_dungeon_enter(rpg_game *g, int zone, int entry, uint32_t now);
 bool rpg_dungeon_checkpoint(const rpg_game *g, int zone);
 bool rpg_crypt_shortcut(const rpg_game *g, int zone);
+bool rpg_crypt_final_shortcut(const rpg_game *g, int zone);
 bool rpg_crypt_fork(const rpg_run *run);
 void rpg_dungeon_floor(rpg_run *run);            /* generates the current floor */
 bool rpg_room_reachable(const rpg_run *run, int row, int col);

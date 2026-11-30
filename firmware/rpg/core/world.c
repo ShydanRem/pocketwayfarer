@@ -104,9 +104,14 @@ bool rpg_crypt_shortcut(const rpg_game *g, int zone) {
     return zone == 0 && g->best_floor[0] >= 1;
 }
 
+bool rpg_crypt_final_shortcut(const rpg_game *g, int zone) {
+    return zone == 0 && g->best_floor[0] >= RPG_FLOORS - 1;
+}
+
 int rpg_dungeon_enter(rpg_game *g, int zone, int entry, uint32_t now) {
     if (zone < 0 || zone >= RPG_ZONES || zone > g->zone_unlocked) return -RPG_ERR_LOCKED;
     if (entry == RPG_DUNGEON_FLOOR_TWO && !rpg_crypt_shortcut(g, zone)) return -RPG_ERR_LOCKED;
+    if (entry == RPG_DUNGEON_FLOOR_TEN && !rpg_crypt_final_shortcut(g, zone)) return -RPG_ERR_LOCKED;
     if (g->hunt.active || g->run.active) return -RPG_ERR_BUSY;
     if (g->hero.stamina < 10) return -RPG_ERR_STAMINA;
     if (g->hero.hp <= 0) return -RPG_ERR_DEAD;
@@ -116,6 +121,7 @@ int rpg_dungeon_enter(rpg_game *g, int zone, int entry, uint32_t now) {
     g->run.zone = (uint8_t)zone;
     g->run.floor = 1;
     if (entry == RPG_DUNGEON_FLOOR_TWO) g->run.floor = 2;
+    if (entry == RPG_DUNGEON_FLOOR_TEN) g->run.floor = RPG_FLOORS;
     if (entry == RPG_DUNGEON_CHECKPOINT && rpg_dungeon_checkpoint(g, zone)) g->run.floor = 6;
     g->run.seed = wf_rng_next(&r) ^ now;
     g->rng_state = r.s;

@@ -641,17 +641,52 @@ static void crypt_flow(void) {
         assert(!R.g.run.active && R.g.best_floor[0] == 5);
         R.zone = 0;
         r_go(R_ZONE);
+        const char *shortcut = TR("Dal piano 10", "From floor 10");
+        assert(!find(lv_screen_active(), shortcut));
         press(TR("Dal piano 6", "From floor 6"));
         assert(R.screen == R_DUNGEON && R.g.run.floor == 6 && R.g.run.row == -1);
         crypt_shot("checkpoint");
 
-        R.g.auto_battle = 0;
         R.g.hero.level = 18;
         rpg_stats_get(&R.g, &stats);
         R.g.hero.hp = stats.max_hp;
         R.g.hero.sp = stats.max_sp;
-        stage_boss_floor(10);
+        stage_boss_floor(9);
+        press(TR("Scale", "Stairs"));
+        assert(!rpg_crypt_final_shortcut(&R.g, 0));
+        wf_app_start(saved, saved_len);
+        assert(R.screen == R_DUNGEON && R.g.run.floor == 9 && R.g.run.row == RPG_ROWS);
+        press(TR("Città", "Town"));
+        assert(R.screen == R_TOWN && R.g.best_floor[0] == 9 && !R.g.run.active);
+        press("Ok");
+        wf_app_start(saved, saved_len);
+        press(TR("Mappa", "Map"));
+        press(TX(rpg_zone(0)->field_name));
+        assert(find(lv_screen_active(), TR("Dal piano 6", "From floor 6")));
+        crypt_shot("scorciatoia-finale");
+        press(shortcut);
+        assert(R.screen == R_DUNGEON && R.g.run.floor == 10 && R.g.run.row == -1);
+        for (int row = 0; row < RPG_ROWS; row++) {
+            int col = 0;
+            while (col < RPG_COLS && !rpg_room_reachable(&R.g.run, row, col)) col++;
+            assert(col < RPG_COLS);
+            click(131 + col * 102, 340 - row * 58);
+            if (R.screen == R_BATTLE) {
+                auto_win();
+                press(TR("Continua", "Continue"));
+            } else if (R.screen == R_SHOP) {
+                press(TR("Indietro", "Back"));
+            } else {
+                press(TR("Avanti", "Onward"));
+            }
+            assert(R.screen == R_DUNGEON && R.g.run.row == row);
+        }
+        R.g.auto_battle = 0;
         crypt_shot("soglia");
+        press("Boss");
+        assert(R.screen == R_BATTLE && R.g.classic.active == 1);
+        wf_app_start(saved, saved_len);
+        assert(R.screen == R_DUNGEON && R.g.run.row == RPG_ROWS - 1 && R.g.best_floor[0] == 9);
         press("Boss");
         run(1300);
         assert(find(lv_screen_active(), TR("Re delle Ossa", "Bone King")));
@@ -663,6 +698,9 @@ static void crypt_flow(void) {
         assert(R.screen == R_TOWN && R.g.zone_unlocked == 1 && R.g.best_floor[0] == 10);
         assert(!R.g.run.active && R.g.gold == loot && !R.g.classic.active);
         assert(find(lv_layer_top(), TR("Dungeon completato!", "Dungeon cleared!")));
+        crypt_shot("riva-sbloccata");
+        press(TX(rpg_zone(1)->field_name));
+        assert(R.screen == R_ZONE && R.zone == 1 && find(lv_screen_active(), TX(rpg_zone(1)->dungeon_name)));
         wf_app_start(saved, saved_len);
         assert(R.g.gold == loot && R.g.zone_unlocked == 1);
         R.zone = 0;
@@ -676,7 +714,7 @@ static void crypt_flow(void) {
         assert(!R.g.run.active && R.g.cons[CO_RETURN] == scrolls);
     }
     wf_lang = 0;
-    puts("Crypt: IT/EN touch entrance/locked rooms, mimic retry, exact-once loot, boss checkpoint after leaving, and floor 10 unlock passed");
+    puts("Crypt: IT/EN entrance, mimic retry, floor 6 and floor 10 shortcuts, final boss rollback and direct Glass Shore entry");
 }
 
 static void expedition_shot(const char *region, const char *stage) {

@@ -244,6 +244,57 @@ static void crypt_second_floor(void) {
     puts("Crypt floor 2: shortcut, legacy maps, two routes, first-clear ore, capacity and retreat");
 }
 
+static void crypt_final_shortcut(void) {
+    rpg_game g;
+    fresh(&g);
+    g.best_floor[0] = RPG_FLOORS - 2;
+    rpg_game locked = g;
+    assert(!rpg_crypt_final_shortcut(&g, 0));
+    assert(rpg_dungeon_enter(&g, 0, RPG_DUNGEON_FLOOR_TEN, T0) == -RPG_ERR_LOCKED);
+    assert(!memcmp(&locked, &g, sizeof g));
+    assert(rpg_dungeon_enter(&g, 0, RPG_DUNGEON_CHECKPOINT, T0) == RPG_OK && g.run.floor == 6);
+    g.run.floor = RPG_FLOORS - 1;
+    rpg_dungeon_floor(&g.run);
+    g.run.row = RPG_ROWS - 1;
+    for (int col = 0; col < RPG_COLS; col++) {
+        g.run.col = (int8_t)col;
+        if (rpg_room_reachable(&g.run, RPG_ROWS, 1)) break;
+    }
+    rpg_game early = g;
+    rpg_dungeon_retreat(&early);
+    assert(!rpg_crypt_final_shortcut(&early, 0) && early.best_floor[0] == RPG_FLOORS - 2);
+    rpg_foe foes[RPG_MAX_FOES];
+    int count;
+    assert(rpg_room_enter(&g, RPG_ROWS, 1, foes, &count) == ROOM_STAIRS && !count);
+    g = reload(&g);
+    uint32_t xp = rpg_dungeon_first_clear_xp(&g);
+    assert(xp && !rpg_crypt_final_shortcut(&g, 0));
+    rpg_game expected = g;
+    rpg_gain_xp(&expected, xp, xp * 7u / 10u, NULL);
+    rpg_game descent = g;
+    assert(rpg_dungeon_descend(&descent) == 0 && descent.run.floor == RPG_FLOORS);
+    assert(rpg_crypt_final_shortcut(&descent, 0) && !memcmp(&expected.hero, &descent.hero, sizeof g.hero));
+    rpg_dungeon_leave(&g, false);
+    g = reload(&g);
+    assert(rpg_crypt_final_shortcut(&g, 0) && !memcmp(&expected.hero, &g.hero, sizeof g.hero));
+    rpg_game other = g;
+    other.zone_unlocked = 1;
+    other.best_floor[1] = RPG_FLOORS - 1;
+    assert(!rpg_crypt_final_shortcut(&other, 1));
+    assert(rpg_dungeon_enter(&other, 1, RPG_DUNGEON_FLOOR_TEN, T0) == -RPG_ERR_LOCKED);
+
+    const int stamina = g.hero.stamina;
+    assert(rpg_dungeon_enter(&g, 0, RPG_DUNGEON_FLOOR_TEN, T0) == RPG_OK);
+    g = reload(&g);
+    assert(g.run.floor == RPG_FLOORS && g.run.row == -1 && g.hero.stamina == stamina);
+    assert(g.run.rooms[RPG_ROWS][1] == ROOM_BOSS && !rpg_room_reachable(&g.run, RPG_ROWS, 1));
+    assert(!rpg_dungeon_first_clear_xp(&g) && !g.zone_unlocked);
+    rpg_dungeon_leave(&g, true);
+    g = reload(&g);
+    assert(!g.run.active && rpg_crypt_final_shortcut(&g, 0) && !g.zone_unlocked);
+    puts("Crypt floor 10: lock before floor 9, one clear reward, saved entry across return and defeat");
+}
+
 int main(void) {
     rpg_game g, a, b;
     fresh(&g); g.hero.hunger = 0; g.hero.morale = 100; a = b = g;
@@ -339,6 +390,7 @@ int main(void) {
     first_clear_rewards();
     crypt_fork();
     crypt_second_floor();
+    crypt_final_shortcut();
 
     fresh(&g);
     rpg_guide_reset(&g);

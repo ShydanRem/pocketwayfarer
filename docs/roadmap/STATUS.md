@@ -1,6 +1,6 @@
 # Registro di avanzamento
 
-Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.13`. [Roadmap operativa](../ROADMAP.md)
+Aggiornato il 30 novembre 2026. Consegna corrente `0.10.0-preview.14`. [Roadmap operativa](../ROADMAP.md)
 
 ## Consegna R1 — atlante delle classi, 0.4.1-preview.1
 
@@ -174,3 +174,7 @@ Dal borgo si ritorna direttamente al secondo piano dopo il primo completamento. 
 ## R8.4 — primo boss della Cripta
 
 Il Re Gelatino annuncia lo schianto prima della mossa dell’eroe. La soglia del boss consente di usare le scorte, e la prova su PC verifica Guardia, parata, ripresa e sblocco del piano 6 in italiano e inglese. Sul Pocket resta da misurare se il segnale fa cambiare davvero la mossa e se lo scontro mantiene un buon ritmo. [Catture e confronto con la preview.12](slime-king-evidence/README.md)
+
+## R8.5 — ultimo tratto della Cripta
+
+La conquista del piano 9 apre un accesso al piano 10 e rende più breve il ritorno dopo una sconfitta. Le prove native in italiano e inglese coprono il rientro dalle scale, il riavvio durante l’ultimo scontro e il passaggio diretto alla Riva di Vetro. Sul Pocket resta da osservare come si usano le due scorciatoie e quanto dura un nuovo tentativo. [Catture e scenari di prova](crypt-final-approach-evidence/README.md)
